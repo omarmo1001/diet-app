@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>diet</title>
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            tealaccent: {
+              DEFAULT: '#0F766E',
+              hover: '#115E59',
+              light: '#F0FDFA',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 2.5rem; }
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+    .card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1rem;
+    }
+    .dark .card {
+      background-color: #0F172A;
+      border-color: #1E293B;
+    }
+    svg.chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 9999px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#1E293B] dark:bg-[#020617] dark:text-[#F1F5F9] antialiased min-h-screen transition-colors duration-200">
+
+  <!-- شاشة التحميل المبدئية -->
+  <div id="auth-loading" class="fixed inset-0 z-50 flex items-center justify-center bg-[#F8FAFC] dark:bg-[#020617] p-4">
+    <div class="card max-w-sm w-full p-6 text-center space-y-3 shadow-sm">
+      <div class="w-10 h-10 mx-auto rounded-xl bg-[#0F766E] text-white flex items-center justify-center">
+        <i data-lucide="activity" class="w-5 h-5"></i>
+      </div>
+      <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">جاري التحقق من الحساب...</p>
+    </div>
+  </div>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="auth-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#F8FAFC] dark:bg-[#020617] p-4">
+    <div class="card max-w-sm w-full p-7 text-center space-y-4 shadow-sm">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#0F766E] text-white flex items-center justify-center">
+        <i data-lucide="activity" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h1 class="text-xl font-extrabold">diet</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">سجّل دخولك لحفظ الوجبات والمقاسات والأوزان ومزامنتها بين أجهزتك.</p>
+      </div>
+      <div id="auth-error" class="hidden p-2.5 rounded-xl bg-[#FEE2E2] text-[#991B1B] text-xs font-semibold"></div>
+      <button type="button" id="google-login-btn" onclick="window.loginWithGoogle()"
+        class="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-bold transition flex items-center justify-center gap-2">
+        المتابعة بحساب Google
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Slim Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur border-b border-[#E2E8F0] dark:border-[#1E293B]">
+    <div class="max-w-[960px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">متابعة التنشيف</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">8 أسابيع • ~1,823 سعر • بدائل لكل الوجبات</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-1">
+        <button data-tab="today" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="calendar-check-2" class="w-4 h-4"></i>اليوم
+        </button>
+        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="line-chart" class="w-4 h-4"></i>المتابعة
+        </button>
+        <button data-tab="measurements" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="ruler" class="w-4 h-4"></i>المقاسات
+        </button>
+        <button data-tab="strength" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="dumbbell" class="w-4 h-4"></i>الأوزان
+        </button>
+        <button data-tab="guide" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i>الدليل
+        </button>
+      </nav>
+
+      <!-- Save Indicator & Dark Mode Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="save-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#DCFCE7] text-[#166534] dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          <span id="save-text">محفوظ</span>
+        </span>
+        <button id="theme-toggle" aria-label="تبديل الوضع الليلي" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+        <button id="logout-btn" onclick="window.logoutUser()" title="تسجيل الخروج"
+          class="hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-[960px] mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <section id="tab-today" class="tab-panel space-y-3.5"></section>
+    <section id="tab-dashboard" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-measurements" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-strength" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-guide" class="tab-panel hidden space-y-4"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur border-t border-[#E2E8F0] dark:border-[#1E293B] pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-5 h-16">
+      <button data-tab="today" class="nav-btn-m flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="calendar-check-2" class="w-5 h-5"></i><span>اليوم</span>
+      </button>
+      <button data-tab="dashboard" class="nav-btn-m flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="line-chart" class="w-5 h-5"></i><span>المتابعة</span>
+      </button>
+      <button data-tab="measurements" class="nav-btn-m flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="ruler" class="w-5 h-5"></i><span>المقاسات</span>
+      </button>
+      <button data-tab="strength" class="nav-btn-m flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="dumbbell" class="w-5 h-5"></i><span>الأوزان</span>
+      </button>
+      <button data-tab="guide" class="nav-btn-m flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="book-open" class="w-5 h-5"></i><span>الدليل</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-lg max-w-[90vw] text-center"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="card max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <div class="space-y-1">
+        <h3 id="confirm-title" class="text-base font-bold">تأكيد</h3>
+        <p id="confirm-desc" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">إلغاء</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified AI Meal Alternative Modal (works for ALL 5 meal blocks) -->
+  <div id="ai-meal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="card max-w-md w-full p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-1.5 text-[#0F766E] dark:text-teal-400">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="ai-meal-modal-title">بديل بالذكاء الاصطناعي</span>
+          </h3>
+          <p id="ai-meal-modal-target" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums"></p>
+        </div>
+        <button id="ai-meal-close" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 font-bold text-lg leading-none">×</button>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block">إيه المكونات المتاحة عندك في البيت أو الشغل؟</label>
+        <textarea id="ai-meal-input" rows="2" placeholder="مثلاً: عندي جبنة قريش وطماطم وعيش بلدي... أو بليلة وموزة وبيضة"
+          class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:border-[#0F766E]"></textarea>
+        <p class="text-[11px] text-slate-400">• الجبنة القريش متاحة • ممنوع اقتراح «عيش بلدي + لبن + عسل» • الاسم بترتيب المكونات (+)</p>
+        <button id="ai-meal-generate" class="w-full h-10 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#115E59] transition flex items-center justify-center gap-2">
+          <span>اقترح البديل بالذكاء الاصطناعي</span>
+        </button>
+      </div>
+      <div id="ai-meal-result" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input id="import-file-input" type="file" accept="application/json" class="hidden" />
+  <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+
+  <!-- Add/Edit Shopping Item Modal -->
+  <div id="shop-item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="card max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="shop-modal-title" class="text-base font-bold text-[#0F766E] dark:text-teal-400">إضافة طلب جديد</h3>
+        <button id="shop-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 font-bold text-lg leading-none">×</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">اسم الصنف</label>
+          <input id="shop-f-name" type="text" placeholder="مثلاً: فلفل ألوان أو كرياتين" class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold focus:outline-none focus:border-[#0F766E]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">الكمية المطلوبة</label>
+            <input id="shop-f-target" type="number" step="0.05" min="0.05" inputmode="decimal" placeholder="1.5" class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:outline-none focus:border-[#0F766E]" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">الوحدة</label>
+            <select id="shop-f-unit" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+              <option value="كجم">كجم</option>
+              <option value="جم">جم</option>
+              <option value="لتر">لتر</option>
+              <option value="علبة">علبة</option>
+              <option value="بيضة">بيضة</option>
+              <option value="رغيف">رغيف</option>
+              <option value="كيس">كيس</option>
+              <option value="قطعة">قطعة</option>
+              <option value="زجاجة">زجاجة</option>
+              <option value="موزة">موزة</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">التصنيف</label>
+          <select id="shop-f-cat" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+            <option value="core">أساسي للدايت</option>
+            <option value="extra">طلبات إضافية</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">ملاحظة (اختياري)</label>
+          <input id="shop-f-note" type="text" placeholder="مثلاً: 5 أكياس × 300 جم نيء" class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:border-[#0F766E]" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button id="shop-modal-delete" class="hidden px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition">حذف</button>
+        <div class="flex items-center gap-2 mr-auto">
+          <button id="shop-modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">إلغاء</button>
+          <button id="shop-modal-save" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#0F766E] text-white hover:bg-[#115E59]">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+     * متابعة التنشيف — cut_tracker_v4
+     * Exact Meal Ordering (+), ALL 5 Blocks Alternatives,
+     * Breakfast renamed to الفطار, Cottage Cheese Allowed,
+     * Excludes عيش بلدي + لبن + عسل, Inline SVG Charts, Gemini AI
+     * ============================================================ */
+    const STORAGE_KEY = 'cut_tracker_v4';
+    const API_KEY_STORAGE = 'cut_tracker_gemini_key';
+
+    /* ---- Exact 5 Meal Slots & ALL Built-in Alternatives ---- */
+    const MEAL_SLOTS = [
+      {
+        id: 'breakfast',
+        order: 1,
+        label: 'الفطار',
+        shortLabel: 'الفطار',
+        timeHint: '7:30–8:00 ص أو شنطة الكلية',
+        target: { kcal: 365, p: 24.5, c: 32.0, f: 15.5 },
+        options: [
+          {
+            id: 'bf_base',
+            isPrimary: true,
+            name: 'بيض + عيش بلدي + خضار',
+            both: '3 بيضات مسلوقة (~150 جم بدون قشر) + 0.5 رغيف بلدي كبير (~50 جم) + خضار طازة',
+            cooked: '≈ 150 جم بيض مسلوق مقشر + 0.5 رغيف بلدي كبير (~50 جم) + خضار طازة',
+            raw: '3 بيضات (قبل السلق) + 0.5 رغيف بلدي كبير (~50 جم) + خضار طازة',
+            kcal: 365, p: 24.5, c: 32.0, f: 15.5,
+          },
+          {
+            id: 'bf_1',
+            name: 'جبنة قريش + بيض + عيش بلدي + خضار',
+            both: '150 جم جبنة قريش + 1 بيضة مسلوقة (~50 جم بدون قشر) + 0.5 رغيف بلدي كبير (~50 جم) + خضار طازة',
+            cooked: '150 جم جبنة قريش + بيضة مسلوقة مقشرة + 0.5 رغيف بلدي كبير (~50 جم) + خضار طازة',
+            raw: '150 جم جبنة قريش + 1 بيضة + 0.5 رغيف بلدي كبير (~50 جم) + خضار طازة',
+            kcal: 369, p: 28.5, c: 35.5, f: 11.9,
+          },
+          {
+            id: 'bf_2',
+            name: 'فول + بيض + عيش بلدي + خضار',
+            both: '100 جم فول مدمس سادة + 2 بيضة مسلوقة (~100 جم بدون قشر) + 40 جم عيش بلدي (~0.4 رغيف) + خضار طازة',
+            cooked: '100 جم فول مدمس سادة + 2 بيضة مسلوقة مقشرة + 40 جم عيش بلدي + خضار طازة',
+            raw: '100 جم فول مدمس سادة + 2 بيضة + 40 جم عيش بلدي + خضار طازة',
+            kcal: 378, p: 24.8, c: 45.2, f: 10.5,
+          },
+          {
+            id: 'bf_3',
+            name: 'جبنة قريش + بطاطس + زيت زيتون + خضار',
+            both: '200 جم جبنة قريش + 150 جم بطاطس مسلوقة + 1 م.ص زيت زيتون (5 جم) + خضار طازة',
+            cooked: '200 جم جبنة قريش + 150 جم بطاطس مسلوقة مقشرة + 1 م.ص زيت زيتون (5 جم) + خضار طازة',
+            raw: '200 جم جبنة قريش + ≈ 155 جم بطاطس نيئة + 5 جم زيت زيتون + خضار طازة',
+            kcal: 371, p: 26.0, c: 36.1, f: 13.9,
+          },
+          {
+            id: 'bf_4',
+            name: 'بيض + رز + موز + عسل',
+            both: '2 بيضة مسلوقة + رز أبيض (نيء: 30 جم | مستوي: 84–90 جم) + موزة متوسطة (~100 جم) + نص م.ك عسل (7 جم)',
+            cooked: '2 بيضة مسلوقة مقشرة + ≈ 84–90 جم رز أبيض مطبوخ (~3 م.ك) + موزة (~100 جم) + نص م.ك عسل (7 جم)',
+            raw: '2 بيضة + 30 جم رز أبيض نيء + موزة متوسطة (~100 جم) + 7 جم عسل',
+            kcal: 362, p: 15.8, c: 53.4, f: 10.1,
+          },
+        ],
+      },
+      {
+        id: 'pre',
+        order: 2,
+        label: 'قبل التمرين',
+        shortLabel: 'قبل التمرين',
+        timeHint: '1:30–2:00 ص',
+        target: { kcal: 341, p: 13.0, c: 58.4, f: 7.3 },
+        options: [
+          {
+            id: 'pre_base',
+            isPrimary: true,
+            name: 'شوفان + لبن كامل الدسم + موزة',
+            both: '45 جم شوفان (لو مطبوخ: ~160–180 جم) + 120 مل لبن كامل الدسم + موزة متوسطة (~100 جم؛ يوم الراحة: تفاحة)',
+            cooked: '≈ 160–180 جم شوفان مطبوخ بـ 120 مل لبن كامل الدسم (أو منقوع بارد) + موزة (~100 جم)',
+            raw: '45 جم شوفان نيء + 120 مل لبن كامل الدسم + موزة متوسطة (~100 جم)',
+            kcal: 341, p: 13.0, c: 58.4, f: 7.3,
+          },
+          {
+            id: 'pre_1',
+            name: 'بطاطا + لبن كامل الدسم + بيضة',
+            both: 'بطاطا حلوة (نيء: 230 جم | مشوية: 184–202 جم) + 120 مل لبن كامل الدسم + 1 بيضة مسلوقة',
+            cooked: '≈ 184–202 جم بطاطا حلوة مشوية + 120 مل لبن كامل الدسم + بيضة مسلوقة مقشرة',
+            raw: '230 جم بطاطا حلوة نيئة + 120 مل لبن كامل الدسم + 1 بيضة',
+            kcal: 338, p: 13.6, c: 51.9, f: 8.6,
+          },
+          {
+            id: 'pre_2',
+            name: 'بطاطس + موزة + بيضة',
+            both: 'بطاطس مسلوقة (230 جم) + موزة متوسطة (~100 جم) + 1 بيضة مسلوقة',
+            cooked: '230 جم بطاطس مسلوقة مقشرة + موزة (~100 جم) + بيضة مسلوقة مقشرة',
+            raw: '≈ 235 جم بطاطس نيئة + موزة متوسطة (~100 جم) + 1 بيضة',
+            kcal: 338, p: 12.0, c: 63.5, f: 5.3,
+          },
+          {
+            id: 'pre_3',
+            name: 'رز + موزة + عسل + بيضة',
+            both: 'رز أبيض (نيء: 45 جم | مستوي: 126–135 جم) + موزة متوسطة (~100 جم) + نص م.ك عسل (7 جم) + 1 بيضة مسلوقة',
+            cooked: '≈ 126–135 جم رز أبيض مطبوخ (~4.5 م.ك) + موزة (~100 جم) + نص م.ك عسل (7 جم) + بيضة مسلوقة',
+            raw: '45 جم رز أبيض نيء + موزة (~100 جم) + 7 جم عسل + 1 بيضة',
+            kcal: 344, p: 10.6, c: 65.0, f: 5.4,
+          },
+          {
+            id: 'pre_4',
+            name: 'عيش بلدي + عسل + موزة + بيضة',
+            both: '0.5 رغيف بلدي كبير (~50 جم) + 1 م.ك عسل (15 جم) + موزة متوسطة (~100 جم) + 1 بيضة مسلوقة',
+            cooked: '0.5 رغيف بلدي كبير (~50 جم) + 1 م.ك عسل (15 جم) + موزة (~100 جم) + بيضة مسلوقة',
+            raw: '0.5 رغيف بلدي كبير (~50 جم) + 15 جم عسل + موزة (~100 جم) + 1 بيضة',
+            kcal: 337, p: 11.9, c: 61.6, f: 5.6,
+          },
+        ],
+      },
+      {
+        id: 'post',
+        order: 3,
+        label: 'بعد التمرين',
+        shortLabel: 'بعد التمرين',
+        timeHint: '4:30–5:00 ص',
+        target: { kcal: 569, p: 72.0, c: 47.0, f: 9.7 },
+        options: [
+          {
+            id: 'post_base',
+            isPrimary: true,
+            name: 'فراخ + رز + خضار',
+            both: 'صدور فراخ (نيء: 300 جم | مستوي: 216–225 جم) + رز أبيض (نيء: 50 جم | مستوي: 140–150 جم) + بخاخ زيت 2 جم + خضار',
+            cooked: '≈ 216–225 جم صدور فراخ مستوية + ≈ 140–150 جم رز أبيض مطبوخ (~5 م.ك) + خضار طازة',
+            raw: '300 جم صدور فراخ مخلية نيئة + 50 جم رز أبيض نيء + بخاخ زيت 2 جم + خضار',
+            kcal: 569, p: 72.0, c: 47.0, f: 9.7,
+          },
+          {
+            id: 'post_1',
+            name: 'مفروم + رز + خضار',
+            both: 'مفروم 90/10 (نيء: 250 جم | مستوي: 175–192 جم) + رز أبيض (نيء: 30 جم | مستوي: 84–90 جم) + خضار',
+            cooked: '≈ 175–192 جم لحمة مفرومة مستوية ومصفّاة + ≈ 84–90 جم رز مطبوخ (~3 م.ك) + خضار (بدون زيت)',
+            raw: '250 جم لحمة مفرومة حمرا 90/10 نيئة + 30 جم رز أبيض نيء + خضار (بدون زيت)',
+            kcal: 569, p: 53.5, c: 31.0, f: 25.4,
+          },
+          {
+            id: 'post_2',
+            name: 'تونة + رز + زيت زيتون',
+            both: 'تونة مصفاة بالماء (240 جم ≈ علبتين) + رز أبيض (نيء: 65 جم | مستوي: 182–195 جم) + 1 م.ص زيت زيتون (5 جم) + خضار',
+            cooked: '240 جم تونة مصفاة بالماء + ≈ 182–195 جم رز مطبوخ + 1 م.ص زيت زيتون (5 جم) + خضار',
+            raw: 'علبتين تونة بالماء (~240 جم صافي) + 65 جم رز أبيض نيء + 5 جم زيت زيتون + خضار',
+            kcal: 572, p: 66.6, c: 55.0, f: 7.4,
+          },
+          {
+            id: 'post_3',
+            name: 'فراخ + بطاطا + خضار',
+            both: 'صدور فراخ (نيء: 300 جم | مستوي: 216–225 جم) + بطاطا حلوة (نيء: 230 جم | مشوية: 184–202 جم) + خضار',
+            cooked: '≈ 216–225 جم صدور فراخ مستوية + ≈ 184–202 جم بطاطا حلوة مشوية + خضار',
+            raw: '300 جم صدور فراخ مخلية نيئة + 230 جم بطاطا حلوة نيئة + خضار',
+            kcal: 573, p: 72.0, c: 49.2, f: 8.1,
+          },
+        ],
+      },
+      {
+        id: 'yogurt',
+        order: 4,
+        label: 'الزبادي / سناك ليلي',
+        shortLabel: 'الزبادي',
+        timeHint: 'آخر الشفت / قبل النوم',
+        target: { kcal: 74, p: 3.9, c: 5.4, f: 4.0 },
+        options: [
+          {
+            id: 'yg_base',
+            isPrimary: true,
+            name: 'زبادي زمزم',
+            both: 'علبة زبادي بقري طبيعي زمزم 3.5% دسم (كلي: 122 جم | صافي للأكل: ~115 جم)',
+            cooked: '≈ 115 جم صافي للأكل (بدون وش قشطة إن وجد)',
+            raw: 'علبة واحدة 122 جم كلي بالبلاستيك (≈ 115 جم صافي)',
+            kcal: 74, p: 3.9, c: 5.4, f: 4.0,
+          },
+          {
+            id: 'yg_1',
+            name: 'جبنة قريش',
+            both: '75 جم جبنة قريش',
+            cooked: '75 جم جبنة قريش جاهزة للأكل',
+            raw: '75 جم جبنة قريش',
+            kcal: 74, p: 8.3, c: 2.6, f: 3.2,
+          },
+          {
+            id: 'yg_2',
+            name: 'لبن كامل الدسم',
+            both: '140 مل لبن كامل الدسم',
+            cooked: '140 مل لبن كامل الدسم (دافئ أو بارد)',
+            raw: '140 مل لبن كامل الدسم',
+            kcal: 80, p: 4.2, c: 6.2, f: 4.2,
+          },
+          {
+            id: 'yg_3',
+            name: 'بيضة مسلوقة',
+            both: '1 بيضة مسلوقة (~50 جم بدون قشر)',
+            cooked: '1 بيضة مسلوقة مقشرة (~50 جم)',
+            raw: '1 بيضة (قبل السلق)',
+            kcal: 72, p: 6.3, c: 0.4, f: 4.8,
+          },
+        ],
+      },
+      {
+        id: 'home',
+        order: 5,
+        label: 'غدا البيت',
+        shortLabel: 'غدا البيت',
+        timeHint: 'البلوك المرن',
+        target: { kcal: 475, p: 40.0, c: 47.0, f: 14.0 },
+        options: [
+          {
+            id: 'hm_base',
+            isPrimary: true,
+            name: 'أكل البيت',
+            both: 'بروتين البيت (نيء: ~160–190 جم | مستوي: ~120–140 جم) + رز (نيء: ~45–50 جم | مستوي: ~140–150 جم ≈ 5 م.ك) + طبيخ + سلطة',
+            cooked: '≈ 120–140 جم بروتين مستوي + ≈ 140–150 جم رز مطبوخ (~5 م.ك) + طبيخ + سلطة',
+            raw: '≈ 160–190 جم بروتين نيء + ≈ 45–50 جم رز نيء + طبيخ + سلطة',
+            kcal: 475, p: 40.0, c: 47.0, f: 14.0,
+          },
+          {
+            id: 'hm_1',
+            name: 'فراخ + رز + خضار',
+            both: 'صدور فراخ (نيء: 220 جم | مستوي: 158–165 جم) + رز أبيض (نيء: 50 جم | مستوي: 140–150 جم) + خضار + 2 جم زيت',
+            cooked: '≈ 158–165 جم صدور فراخ مستوية + ≈ 140–150 جم رز مطبوخ (~5 م.ك) + خضار',
+            raw: '220 جم صدور فراخ نيئة + 50 جم رز أبيض نيء + خضار + 2 جم زيت',
+            kcal: 474, p: 54.0, c: 43.0, f: 8.0,
+          },
+          {
+            id: 'hm_2',
+            name: 'مفروم + بطاطس + خضار',
+            both: 'مفروم 90/10 (نيء: 160 جم | مستوي: 112–123 جم) + بطاطس مسلوقة/فرن (230 جم) + خضار',
+            cooked: '≈ 112–123 جم مفروم مستوي ومصفّى + 230 جم بطاطس مسلوقة/فرن + خضار',
+            raw: '160 جم مفروم 90/10 نيء + ≈ 235 جم بطاطس نيئة + خضار',
+            kcal: 474, p: 37.4, c: 43.3, f: 16.3,
+          },
+          {
+            id: 'hm_3',
+            name: 'جبنة قريش + تونة + عيش بلدي',
+            both: '150 جم جبنة قريش + 120 جم تونة مصفاة (~علبة) + 70 جم عيش بلدي (~0.75 رغيف)',
+            cooked: '150 جم جبنة قريش + 120 جم تونة مصفاة + 70 جم عيش بلدي',
+            raw: '150 جم جبنة قريش + علبة تونة بالماء (~120 جم صافي) + 70 جم عيش بلدي',
+            kcal: 468, p: 53.6, c: 41.5, f: 8.2,
+          },
+          {
+            id: 'hm_4',
+            name: 'تونة + رز + زيت زيتون + سلطة',
+            both: '200 جم تونة مصفاة بالماء + رز أبيض (نيء: 50 جم | مستوي: 140–150 جم) + 1 م.ص زيت زيتون (5 جم) + سلطة',
+            cooked: '200 جم تونة مصفاة + ≈ 140–150 جم رز مطبوخ (~5 م.ك) + 1 م.ص زيت زيتون (5 جم) + سلطة',
+            raw: '200 جم تونة بالماء صافي + 50 جم رز أبيض نيء + 5 جم زيت زيتون + سلطة',
+            kcal: 476, p: 55.5, c: 44.0, f: 7.0,
+          },
+        ],
+      },
+    ];
+
+    const REFEED_BLOCK = {
+      id: 'refeed_extra',
+      name: 'شوفان + عسل + رز + عيش بلدي + بطاطا',
+      label: 'إضافة يوم Refeed (+750 سعر كارب)',
+      both: '+30 جم شوفان + م.ك عسل (15 جم) + 80 جم رز نيء (≈ +224–240 جم مطبوخ) + 0.5 رغيف بلدي + 200 جم بطاطا نيئة (≈ 160–176 مشوية) أو 2 موزة',
+      cooked: '+شوفان مطبوخ (~110 جم) + م.ك عسل + ≈ +224–240 جم رز مطبوخ + 0.5 رغيف بلدي + ≈ 160–176 جم بطاطا مشوية (أو 2 موزة)',
+      raw: '+30 جم شوفان نيء + 15 جم عسل + 80 جم رز أبيض نيء + 0.5 رغيف بلدي + 200 جم بطاطا حلوة نيئة (أو 2 موزة)',
+      kcal: 750, p: 17.2, c: 162.4, f: 3.1,
+    };
+
+    const SHOPPING_ITEMS = [
+      { id: 's1', name: 'صدور فراخ مخلية', unit: 'كجم', weeklyTarget: 1.5, monthlyTarget: 6, stepWeekly: 0.25, stepMonthly: 0.5, category: 'core', note: '5 أكياس × 300 جم نيء ≈ 1.08–1.12 كجم مستوي/أسبوع' },
+      { id: 's2', name: 'لحمة مفرومة حمرا (90/10)', unit: 'كجم', weeklyTarget: 0.5, monthlyTarget: 2, stepWeekly: 0.25, stepMonthly: 0.5, category: 'core', note: 'كيسين × 250 جم نيء ≈ 350–390 جم مستوي/أسبوع' },
+      { id: 's3', name: 'بيض', unit: 'بيضة', weeklyTarget: 21, monthlyTarget: 90, stepWeekly: 1, stepMonthly: 5, category: 'core', note: '3 بيضات يومياً (~3 كراتين/شهر)' },
+      { id: 's4', name: 'زبادي بقري زمزم (3.5% دسم)', unit: 'علبة', weeklyTarget: 7, monthlyTarget: 30, stepWeekly: 1, stepMonthly: 1, category: 'core', note: 'علبة يومياً (122 جم كلي / ~115 جم صافي)' },
+      { id: 's5', name: 'لبن كامل الدسم', unit: 'لتر', weeklyTarget: 1, monthlyTarget: 4, stepWeekly: 0.5, stepMonthly: 0.5, category: 'core', note: 'استهلاك ~840 مل أسبوعياً (120 مل/يوم)' },
+      { id: 's6', name: 'تونة قطع (مية/محلول ملحي)', unit: 'علبة', weeklyTarget: 2, monthlyTarget: 8, stepWeekly: 1, stepMonthly: 1, category: 'core', note: 'بديل طوارئ للفراخ أو الغدا' },
+      { id: 's7', name: 'شوفان', unit: 'جم', weeklyTarget: 315, monthlyTarget: 1350, stepWeekly: 50, stepMonthly: 100, category: 'core', note: '45 جم يومياً قبل التمرين' },
+      { id: 's8', name: 'رز أبيض', unit: 'جم', weeklyTarget: 310, monthlyTarget: 1350, stepWeekly: 50, stepMonthly: 100, category: 'core', note: '5×50 + 2×30 = 310 جم نيء (≈ 868–930 جم مطبوخ/أسبوع)' },
+      { id: 's9', name: 'موز', unit: 'موزة', weeklyTarget: 7, monthlyTarget: 30, stepWeekly: 1, stepMonthly: 1, category: 'core', note: 'موزة متوسطة (~100 جم) يومياً' },
+      { id: 's10', name: 'عيش بلدي', unit: 'رغيف', weeklyTarget: 3.5, monthlyTarget: 15, stepWeekly: 0.5, stepMonthly: 1, category: 'core', note: 'نص رغيف كبير (~50 جم) يومياً' },
+      { id: 's11', name: 'جبنة قريش (للبدائل)', unit: 'كجم', weeklyTarget: 0.5, monthlyTarget: 2, stepWeekly: 0.25, stepMonthly: 0.25, category: 'core', note: 'متاحة في بدائل الفطار والزبادي وغدا البيت' },
+      { id: 's12', name: 'بخاخ زيت / زيت زيتون', unit: 'زجاجة', weeklyTarget: 1, monthlyTarget: 1, stepWeekly: 1, stepMonthly: 1, category: 'core', note: '250–500 مل للطاسة' },
+    ];
+
+    /* ---- Rich Local Egyptian Dictionary (Offline & Fallback) ---- */
+    const LOCAL_CONVERTER_DB = [
+      { key: 'chicken', aliases: ['فراخ', 'صدور', 'دجاج', 'صدور فراخ', 'بانيه'], name: 'صدور فراخ مخلية', factor: 0.735, minF: 0.72, maxF: 0.75, raw100: { kcal: 120, p: 22.5, c: 0, f: 2.6 }, note: 'بتفقد ~25–28% مية وقت الشوي أو الطاسة.' },
+      { key: 'minced', aliases: ['مفروم', 'لحمه مفرومه', 'لحمة مفرومة', 'مفرومة'], name: 'لحمة مفرومة 90/10', factor: 0.735, minF: 0.70, maxF: 0.77, raw100: { kcal: 176, p: 20.0, c: 0, f: 10.0 }, note: 'بتفقد ~23–30% مية ودهون.' },
+      { key: 'tuna', aliases: ['تونه', 'تونة'], name: 'تونة بالماء مصفاة', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 116, p: 25.5, c: 0, f: 1.0 }, note: 'الوزن المصفّى الصافي للعلبة ~120 جم.' },
+      { key: 'rice', aliases: ['رز', 'أرز', 'ارز', 'رز ابيض', 'رز أبيض'], name: 'رز أبيض', factor: 2.9, minF: 2.8, maxF: 3.0, raw100: { kcal: 360, p: 7.0, c: 79.0, f: 0.6 }, note: 'بيتشرب المية ويزيد وزنه ~2.8–3 أضعاف بعد الطبخ.' },
+      { key: 'pasta', aliases: ['مكرونه', 'مكرونة', 'باستا', 'سباجتي'], name: 'مكرونة', factor: 2.45, minF: 2.2, maxF: 2.7, raw100: { kcal: 357, p: 13.0, c: 74.0, f: 1.5 }, note: 'بتتشرب المية وتزيد ~2.2–2.7 ضعف بعد السلق.' },
+      { key: 'oats', aliases: ['شوفان'], name: 'شوفان', factor: 3.75, minF: 3.5, maxF: 4.0, raw100: { kcal: 379, p: 13.2, c: 67.7, f: 6.5 }, note: 'مطبوخ بسائل بيزيد ~3.5–4 أضعاف وزنه.' },
+      { key: 'sweet_potato', aliases: ['بطاطا', 'بطاطا حلوة', 'بطاطا حلوه'], name: 'بطاطا حلوة', factor: 0.84, minF: 0.80, maxF: 0.88, raw100: { kcal: 86, p: 1.6, c: 20.1, f: 0.1 }, note: 'بتفقد ~12–20% مية في الفرن (مشوية).' },
+      { key: 'potato', aliases: ['بطاطس'], name: 'بطاطس', factor: 0.96, minF: 0.92, maxF: 1.0, raw100: { kcal: 77, p: 2.0, c: 17.5, f: 0.1 }, note: 'المسلوقة بتحافظ على أغلب وزنها تقريباً.' },
+      { key: 'baladi', aliases: ['عيش بلدي', 'بلدي', 'عيش'], name: 'عيش بلدي', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 265, p: 9.0, c: 55.0, f: 1.2 }, note: 'الرغيف الكبير حوالي 100 جم.' },
+      { key: 'egg', aliases: ['بيض', 'بيضه', 'بيضة'], name: 'بيض', factor: 0.90, minF: 0.88, maxF: 0.92, raw100: { kcal: 143, p: 12.6, c: 0.7, f: 9.5 }, note: 'البيضة المتوسطة ~50 جم بدون قشر (~72 سعر).' },
+      { key: 'milk', aliases: ['لبن', 'حليب'], name: 'لبن كامل الدسم', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 57, p: 3.0, c: 4.4, f: 3.0 }, note: '120 مل ≈ 68 سعر.' },
+      { key: 'zamzam', aliases: ['زمزم', 'زبادي'], name: 'زبادي زمزم 3.5% دسم', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 64, p: 3.4, c: 4.7, f: 3.5 }, note: 'علبة زمزم 122 جم كلي ≈ 115 جم صافي = 74 سعر.' },
+      { key: 'quraish', aliases: ['قريش', 'جبنة قريش', 'جبنه قريش'], name: 'جبنة قريش', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 98, p: 11.1, c: 3.4, f: 4.3 }, note: 'مصدر ممتاز للبروتين والوزن ثابت بدون طبخ.' },
+      { key: 'foul', aliases: ['فول', 'فول مدمس'], name: 'فول مدمس سادة', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 110, p: 7.6, c: 19.7, f: 0.5 }, note: 'جاهز للأكل — احسبه بوزنه الصافي بدون زيت.' },
+      { key: 'banana', aliases: ['موز', 'موزة', 'موزه'], name: 'موز', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 89, p: 1.1, c: 22.8, f: 0.3 }, note: 'موزة متوسطة مقشرة ≈ 100 جم.' },
+      { key: 'honey', aliases: ['عسل', 'عسل نحل'], name: 'عسل نحل', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 304, p: 0.3, c: 82.4, f: 0 }, note: 'معلقة كبيرة ≈ 15 جم (46 سعر).' },
+      { key: 'peanuts', aliases: ['سوداني', 'فول سوداني'], name: 'فول سوداني سادة', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 567, p: 25.8, c: 16.1, f: 49.2 }, note: 'عالي السعرات — خليه بالجرام.' },
+      { key: 'olive_oil', aliases: ['زيت زيتون', 'زيت'], name: 'زيت زيتون', factor: 1.0, minF: 1.0, maxF: 1.0, raw100: { kcal: 884, p: 0, c: 0, f: 100.0 }, note: 'معلقة صغيرة ≈ 5 جم (44 سعر).' },
+      { key: 'kofta', aliases: ['كفته', 'كفتة'], name: 'كفتة مشوية', factor: 0.74, minF: 0.70, maxF: 0.78, raw100: { kcal: 215, p: 18.0, c: 2.5, f: 14.5 }, note: 'بتفقد ~22–30% مية ودهون.' },
+    ];
+
+    /* ---- Optional Arnold Split Template (never forced) ---- */
+    const ARNOLD_TEMPLATE = {
+      name: 'أرنولد سبليت مبدئي — 6 أيام (قابل للتعديل)',
+      daysPerWeek: 6,
+      days: [
+        { id: 'd1', name: 'صدر وضهر A', exercises: [{ id: 'e1', name: 'ضغط صدر أساسي' }, { id: 'e2', name: 'سحب ظهر رأسي' }] },
+        { id: 'd2', name: 'كتف ودراع A', exercises: [{ id: 'e3', name: 'ضغط كتف' }, { id: 'e4', name: 'بايسبس / ترايسبس' }] },
+        { id: 'd3', name: 'رجل A', exercises: [{ id: 'e5', name: 'سكوات / ضغط رجل' }, { id: 'e6', name: 'ديدليفت روماني' }] },
+        { id: 'd4', name: 'صدر وضهر B', exercises: [{ id: 'e7', name: 'ضغط عالي بالدمبل' }, { id: 'e8', name: 'سحب أفقي' }] },
+        { id: 'd5', name: 'كتف ودراع B', exercises: [{ id: 'e9', name: 'رفرفة جانبي' }, { id: 'e10', name: 'دراع عزل' }] },
+        { id: 'd6', name: 'رجل B', exercises: [{ id: 'e11', name: 'هاك / لانجز' }, { id: 'e12', name: 'خلفية وسمانة' }] },
+      ],
+    };
+
+    function createDefaultState() {
+      return {
+        settings: {
+          startDate: '',
+          baselineWeight: 80.0,
+          height: 170,
+          targetKcal: 1823,
+          weightDisplay: 'both',
+          darkMode: false,
+        },
+        dailyLogs: {},
+        measurements: {
+          '0': { waist: '', neck: '', chest: '', arm: '', hip: '', thigh: '', photo: false, photoData: '' },
+        },
+        trainingPlan: { name: '', daysPerWeek: '', days: [] },
+        strength: {},
+        shopping: {
+          weekly: { bought: {}, targetOverrides: {}, customItems: [] },
+          monthly: { bought: {}, targetOverrides: {}, customItems: [] },
+        },
+        customFoods: [],
+        customMealAlts: { breakfast: [], pre: [], post: [], yogurt: [], home: [] },
+      };
+    }
+
+    let state = createDefaultState();
+    let activeTab = 'today';
+    let selectedSlot = { week: 1, day: 1 };
+    let showStartDatePicker = false;
+    let selectedMeasureWeek = '0';
+    let selectedMeasureChartKey = 'waist';
+    let selectedStrengthWeek = 1;
+    let selectedExerciseChartId = '';
+    let activeGuideSubTab = 'meals';
+    let guideMealFilter = 'all';
+    let shopPeriod = 'weekly';
+    let shopFilter = 'all';
+    let editingShopItemId = null;
+    let expandedDashboardWeek = null;
+    let convResult = null;
+    let convLoading = false;
+    let convError = '';
+    let aiModalSlotId = 'breakfast';
+    let aiModalResult = null;
+    let aiModalLoading = false;
+    let aiModalError = '';
+    let saveTimer = null;
+
+    /* ============================================================
+     * Gemini API Helper (safe JSON parsing + local key support)
+     * ============================================================ */
+    function getGeminiApiKey() {
+      try { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); }
+      catch { return ''; }
+    }
+    function setGeminiApiKey(k) {
+      try {
+        if (k && k.trim()) localStorage.setItem(API_KEY_STORAGE, k.trim());
+        else localStorage.removeItem(API_KEY_STORAGE);
+      } catch {}
+    }
+    function cleanJsonText(txt) {
+      if (!txt) return '';
+      return txt.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    }
+    async function callGeminiJSON(promptText, systemInstruction) {
+      const apiKey = getGeminiApiKey();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('EMPTY_RESPONSE');
+      return JSON.parse(cleanJsonText(rawText));
+    }
+
+    /* ---- Local Smart Food Converter ---- */
+    function runLocalConverter(query, stateHint, amountHint) {
+      const q = (query || '').trim().toLowerCase();
+      const numMatch = q.match(/(\d+(?:\.\d+)?)/);
+      const amount = isNum(amountHint) && Number(amountHint) > 0 ? Number(amountHint) : (numMatch ? parseFloat(numMatch[1]) : 100);
+      const isCooked = stateHint === 'cooked' || (stateHint === 'auto' && /(مستوي|مطبوخ|مسلوق|مشوي|مقلي|جاهز)/.test(q));
+      const allDb = [
+        ...state.customFoods.map(cf => ({
+          key: cf.id, aliases: [cf.name.toLowerCase()], name: cf.name,
+          factor: cf.conversionFactor || 1, minF: (cf.conversionFactor || 1) * 0.95, maxF: (cf.conversionFactor || 1) * 1.05,
+          raw100: cf.raw100, note: cf.note || 'صنف محفوظ في قاموسك الشخصي.',
+        })),
+        ...LOCAL_CONVERTER_DB,
+      ];
+      const found = allDb.find(it => it.aliases.some(al => q.includes(al)));
+      if (!found) return null;
+      const rawGrams = isCooked ? (amount / found.factor) : amount;
+      const cookedGrams = isCooked ? amount : (amount * found.factor);
+      const scale = rawGrams / 100;
+      return {
+        source: 'local',
+        name: found.name,
+        rawGrams: Math.round(rawGrams),
+        cookedGrams: Math.round(cookedGrams),
+        conversionFactor: Number(found.factor.toFixed(2)),
+        changeNote: found.factor < 1
+          ? `فقد ${Math.round((1 - found.factor) * 100)}% وزن وقت السوا`
+          : found.factor > 1 ? `زيادة امتصاص ×${found.factor.toFixed(2)}` : 'الوزن ثابت تقريباً',
+        kcal: Math.round(found.raw100.kcal * scale),
+        p: Number((found.raw100.p * scale).toFixed(1)),
+        c: Number((found.raw100.c * scale).toFixed(1)),
+        f: Number((found.raw100.f * scale).toFixed(1)),
+        raw100: found.raw100,
+        note: found.note,
+      };
+    }
+
+    async function handleConvertAI(query, stateHint, amountHint, methodHint) {
+      if (!query.trim()) { showToast('اكتب اسم الصنف الأول (مثلاً: مكرونة مسلوقة 180 جم)'); return; }
+      convLoading = true; convError = ''; convResult = null; renderGuide();
+      const prompt = `المدخل: "${query}"\nالحالة: ${stateHint}\nالوزن الاختياري: ${amountHint || 'استخرجه من النص'}\nطريقة الطبخ: ${methodHint}\nأرجع JSON فقط بالحقول: { "name": string, "rawGrams": number, "cookedGrams": number, "conversionFactor": number, "changeNote": string, "kcal": number, "p": number, "c": number, "f": number, "raw100": { "kcal": number, "p": number, "c": number, "f": number }, "note": string }`;
+      const sys = 'أنت خبير تغذية مصري. حوّل الصنف بين النيء وبعد الطبخ واحسب السعرات والماكروز بدقة علمية للأكلات المصرية. أجب بصيغة JSON فقط.';
+      try {
+        const res = await callGeminiJSON(prompt, sys);
+        convResult = { source: 'ai', ...res };
+      } catch {
+        const local = runLocalConverter(query, stateHint, amountHint);
+        if (local) {
+          convResult = local;
+          convError = 'تم الحساب من القاموس المصري المحلي (الـ AI غير متاح أو بدون مفتاح API).';
+        } else {
+          convError = 'تعذر الاتصال بالـ AI والصنف مش موجود بالقاموس المحلي. أضف مفتاح Gemini API في الإعدادات أو جرّب صنفاً شائعاً (فراخ، رز، مكرونة، بطاطا، جبنة قريش...).';
+        }
+      } finally {
+        convLoading = false; renderGuide();
+      }
+    }
+
+    /* ---- Unified AI Meal Alternative Modal (ALL 5 Slots) ---- */
+    function openAiMealModal(slotId) {
+      aiModalSlotId = slotId;
+      aiModalResult = null; aiModalError = ''; aiModalLoading = false;
+      const slot = MEAL_SLOTS.find(s => s.id === slotId) || MEAL_SLOTS[0];
+      document.getElementById('ai-meal-modal-title').textContent = `بديل AI لـ ${slot.label}`;
+      document.getElementById('ai-meal-modal-target').textContent = `الهدف: ~${slot.target.kcal} سعر • ${slot.target.p}P • ${slot.target.c}C • ${slot.target.f}F`;
+      document.getElementById('ai-meal-input').value = '';
+      const m = document.getElementById('ai-meal-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      renderAiMealModal();
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeAiMealModal() {
+      const m = document.getElementById('ai-meal-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function handleGenerateMealAlt() {
+      const txt = document.getElementById('ai-meal-input').value.trim();
+      if (!txt) { showToast('اكتب المكونات المتاحة عندك الأول'); return; }
+      const slot = MEAL_SLOTS.find(s => s.id === aiModalSlotId) || MEAL_SLOTS[0];
+      aiModalLoading = true; aiModalError = ''; aiModalResult = null; renderAiMealModal();
+      const prompt = `الوجبة المستهدفة: ${slot.label}\nالهدف: ~${slot.target.kcal} سعر (${slot.target.p} جم بروتين، ${slot.target.c} جم كارب، ${slot.target.f} جم دهون).\nالمتاح عندي: "${txt}".\nأرجع JSON فقط بالصيغة:\n{ "name": "مكون 1 + مكون 2 + مكون 3", "items": [{ "label": "اسم المكون", "raw": "الوزن نيء", "cooked": "الوزن بعد الطبخ", "note": "" }], "kcal": number, "P": number, "C": number, "F": number, "tip": "ملاحظة مختصرة" }`;
+      const sys = 'أنت أخصائي تغذية مصري. 1) سمِّ الوجبة بترتيب المكونات مفصولة بعلامة + مثل (بيض + رز + موز + عسل). 2) الجبنة القريش مسموحة ومحبّذة. 3) ممنوع منعاً باتاً اقتراح تركيبة (عيش بلدي + لبن + عسل). 4) اكتب الأوزان نيء وبعد الطبخ. 5) أجب بـ JSON فقط.';
+      try {
+        const res = await callGeminiJSON(prompt, sys);
+        const bothText = (res.items || []).map(it => `${it.label} (${it.raw}${it.cooked && it.cooked !== it.raw ? ' | مستوي: ' + it.cooked : ''})`).join(' + ');
+        const cookedText = (res.items || []).map(it => `${it.label} (${it.cooked || it.raw})`).join(' + ');
+        const rawText = (res.items || []).map(it => `${it.label} (${it.raw || it.cooked})`).join(' + ');
+        aiModalResult = {
+          id: `ai_${slot.id}_${Date.now()}`,
+          isCustom: true,
+          name: res.name || 'بديل مخصص',
+          both: bothText || res.tip || '',
+          cooked: cookedText || bothText,
+          raw: rawText || bothText,
+          kcal: Math.round(res.kcal || slot.target.kcal),
+          p: Number((res.P ?? res.p ?? slot.target.p).toFixed(1)),
+          c: Number((res.C ?? res.c ?? slot.target.c).toFixed(1)),
+          f: Number((res.F ?? res.f ?? slot.target.f).toFixed(1)),
+          tip: res.tip || '',
+        };
+      } catch {
+        aiModalError = 'تعذر الاتصال بالـ Gemini API حالياً. تأكد من الإنترنت أو أضف مفتاح Gemini API من تبويب الإعدادات.';
+      } finally {
+        aiModalLoading = false; renderAiMealModal();
+      }
+    }
+    function renderAiMealModal() {
+      const btn = document.getElementById('ai-meal-generate');
+      const div = document.getElementById('ai-meal-result');
+      if (btn) {
+        btn.disabled = aiModalLoading;
+        btn.innerHTML = aiModalLoading ? '<span class="spinner"></span><span>جاري اقتراح البديل…</span>' : '<span>اقترح البديل بالذكاء الاصطناعي</span>';
+      }
+      if (!div) return;
+      if (aiModalError) { div.innerHTML = `<div class="p-3 rounded-xl bg-[#FEF3C7] text-[#92400E] text-xs font-semibold">${escapeHtml(aiModalError)}</div>`; return; }
+      if (!aiModalResult) { div.innerHTML = ''; return; }
+      const r = aiModalResult;
+      div.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[#F0FDFA] dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-[#0F766E] dark:text-teal-300">${escapeHtml(r.name)}</h4>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 tabular-nums shrink-0">${r.kcal} سعر</span>
+          </div>
+          <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(r.both)}</p>
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold tabular-nums">
+            <div class="bg-white/80 dark:bg-slate-900/70 rounded-lg py-1">P: ${r.p} جم</div>
+            <div class="bg-white/80 dark:bg-slate-900/70 rounded-lg py-1">C: ${r.c} جم</div>
+            <div class="bg-white/80 dark:bg-slate-900/70 rounded-lg py-1">F: ${r.f} جم</div>
+          </div>
+          ${r.tip ? `<p class="text-[11px] text-slate-500">${escapeHtml(r.tip)}</p>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+            <button id="ai-meal-use" class="py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#115E59]">اعتمده لليوم</button>
+            <button id="ai-meal-save" class="py-2 rounded-xl border border-[#0F766E] text-[#0F766E] text-xs font-bold hover:bg-teal-50">احفظه كبديل دائم</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('ai-meal-use').onclick = () => {
+        if (!state.customMealAlts[aiModalSlotId]) state.customMealAlts[aiModalSlotId] = [];
+        if (!state.customMealAlts[aiModalSlotId].some(x => x.id === r.id)) state.customMealAlts[aiModalSlotId].push(r);
+        const log = getDayLog(selectedSlot.week, selectedSlot.day);
+        log.selectedAlts[aiModalSlotId] = r.id;
+        saveState(); closeAiMealModal(); renderActiveTab(); showToast('تم اعتماد البديل لليوم');
+      };
+      document.getElementById('ai-meal-save').onclick = () => {
+        if (!state.customMealAlts[aiModalSlotId]) state.customMealAlts[aiModalSlotId] = [];
+        if (!state.customMealAlts[aiModalSlotId].some(x => x.id === r.id)) {
+          state.customMealAlts[aiModalSlotId].push(r); saveState(); renderActiveTab(); showToast('تم حفظ البديل في الدليل');
+        } else showToast('محفوظ بالفعل');
+      };
+    }
+
+    /* ============================================================
+     * Storage
+     * ============================================================ */
+    function setSaveStatus(status) {
+      const pill = document.getElementById('save-pill');
+      const text = document.getElementById('save-text');
+      if (!pill || !text) return;
+      if (status === 'saving') {
+        text.textContent = 'جاري الحفظ…';
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E] border border-amber-200/70';
+      } else {
+        text.textContent = 'محفوظ';
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#DCFCE7] text-[#166534] dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50';
+      }
+    }
+    let cloudSaveTimer = null;
+    function saveState() {
+      setSaveStatus('saving');
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { console.warn('Storage error:', e); }
+
+      if (window.__cloudUser && typeof window.__saveToCloud === 'function') {
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(async () => {
+          const ok = await window.__saveToCloud(state);
+          const text = document.getElementById('save-text');
+          setSaveStatus('saved');
+          if (text) text.textContent = ok ? 'محفوظ سحابياً' : 'محفوظ محلياً';
+        }, 800);
+      } else {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => setSaveStatus('saved'), 200);
+      }
+    }
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = mergeDeep(createDefaultState(), JSON.parse(raw));
+      } catch (e) { console.warn('Parse error:', e); }
+      ensureShoppingShape();
+    }
+    function ensureShoppingShape() {
+      if (!state.shopping || !state.shopping.weekly || !state.shopping.monthly) {
+        state.shopping = {
+          weekly: { bought: {}, targetOverrides: {}, customItems: [] },
+          monthly: { bought: {}, targetOverrides: {}, customItems: [] },
+        };
+      }
+      ['weekly', 'monthly'].forEach(p => {
+        if (!state.shopping[p].bought) state.shopping[p].bought = {};
+        if (!state.shopping[p].targetOverrides) state.shopping[p].targetOverrides = {};
+        if (!Array.isArray(state.shopping[p].customItems)) state.shopping[p].customItems = [];
+      });
+    }
+    function defaultStepForUnit(unit, period) {
+      if (unit === 'كجم') return period === 'monthly' ? 0.5 : 0.25;
+      if (unit === 'جم') return period === 'monthly' ? 100 : 50;
+      if (unit === 'لتر' || unit === 'رغيف') return 0.5;
+      return 1;
+    }
+    function fmtQty(n) {
+      const num = Number(n || 0);
+      if (isNaN(num)) return '0';
+      return Number(num.toFixed(2)).toString();
+    }
+    function getShoppingList(period = shopPeriod) {
+      ensureShoppingShape();
+      const store = state.shopping[period];
+      const base = SHOPPING_ITEMS.map(it => {
+        const ov = store.targetOverrides[it.id] || {};
+        const target = isNum(ov.target) ? Number(ov.target) : (period === 'monthly' ? it.monthlyTarget : it.weeklyTarget);
+        const unit = ov.unit || it.unit;
+        const step = isNum(ov.step) ? Number(ov.step) : (period === 'monthly' ? it.stepMonthly : it.stepWeekly);
+        const bought = isNum(store.bought[it.id]) ? Number(store.bought[it.id]) : 0;
+        return {
+          id: it.id,
+          name: ov.name || it.name,
+          unit,
+          target,
+          step,
+          bought,
+          category: ov.category || it.category || 'core',
+          note: ov.note !== undefined ? ov.note : it.note,
+          isCustom: false,
+        };
+      });
+      const customs = (store.customItems || []).map(it => ({
+        ...it,
+        bought: isNum(store.bought[it.id]) ? Number(store.bought[it.id]) : 0,
+        step: isNum(it.step) ? Number(it.step) : defaultStepForUnit(it.unit, period),
+        isCustom: true,
+      }));
+      return [...base, ...customs];
+    }
+    function getShoppingSummary(period = shopPeriod) {
+      const items = getShoppingList(period);
+      let done = 0, partial = 0, missing = 0;
+      items.forEach(it => {
+        if (it.bought >= it.target && it.target > 0) done++;
+        else if (it.bought > 0) partial++;
+        else missing++;
+      });
+      const total = items.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return { total, done, partial, missing, notDone: partial + missing, pct };
+    }
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    function openShopModal(item = null) {
+      editingShopItemId = item ? item.id : null;
+      document.getElementById('shop-modal-title').textContent = item ? 'تعديل الصنف' : 'إضافة طلب جديد';
+      document.getElementById('shop-f-name').value = item ? item.name : '';
+      document.getElementById('shop-f-target').value = item ? item.target : '';
+      document.getElementById('shop-f-unit').value = item ? item.unit : 'كجم';
+      document.getElementById('shop-f-cat').value = item ? (item.category || 'extra') : 'extra';
+      document.getElementById('shop-f-note').value = item ? (item.note || '') : '';
+      const delBtn = document.getElementById('shop-modal-delete');
+      if (item && item.isCustom) delBtn.classList.remove('hidden');
+      else delBtn.classList.add('hidden');
+      const m = document.getElementById('shop-item-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeShopModal() {
+      const m = document.getElementById('shop-item-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      editingShopItemId = null;
+    }
+    function mergeDeep(base, extra) {
+      if (typeof extra !== 'object' || extra === null) return base;
+      const out = Array.isArray(base) ? [...base] : { ...base };
+      for (const k of Object.keys(extra)) {
+        if (extra[k] && typeof extra[k] === 'object' && !Array.isArray(extra[k]) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+          out[k] = mergeDeep(base[k], extra[k]);
+        } else out[k] = extra[k];
+      }
+      return out;
+    }
+
+    /* ============================================================
+     * Date, Helpers & Formatters
+     * ============================================================ */
+    function parseISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+    function toISO(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+    function addDays(iso, days) { const dt = parseISO(iso); dt.setDate(dt.getDate() + days); return toISO(dt); }
+    const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    function formatDateAr(iso, withYear = false) { if (!iso) return ''; const dt = parseISO(iso); return `${dt.getDate()} ${AR_MONTHS[dt.getMonth()]}${withYear ? ' ' + dt.getFullYear() : ''}`; }
+    function dayNameAr(iso) { return iso ? AR_DAYS[parseISO(iso).getDay()] : ''; }
+    function hasStartDate() { return !!(state.settings.startDate && state.settings.startDate.length === 10); }
+    function slotKey(week, day) { return `w${week}_d${day}`; }
+    function dateForSlot(week, day) { return hasStartDate() ? addDays(state.settings.startDate, (week - 1) * 7 + (day - 1)) : ''; }
+    function stepSlot(delta) {
+      let idx = (selectedSlot.week - 1) * 7 + (selectedSlot.day - 1) + delta;
+      idx = Math.max(0, Math.min(55, idx));
+      selectedSlot = { week: Math.floor(idx / 7) + 1, day: (idx % 7) + 1 };
+    }
+    function isNum(v) { return v !== '' && v !== null && v !== undefined && !isNaN(parseFloat(v)); }
+    function fmtNum(v, dec = 1) { return isNum(v) ? Number(v).toFixed(dec) : '—'; }
+    function fmtSigned(v, dec = 1) { if (!isNum(v)) return '—'; const n = Number(v); return `${n > 0 ? '+' : ''}${n.toFixed(dec)}`; }
+    function escapeHtml(str) { return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function escapeAttr(str) { return escapeHtml(str).replace(/"/g,'&quot;'); }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+    function openConfirm(title, desc, onOk) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      const okBtn = document.getElementById('confirm-ok');
+      const cancelBtn = document.getElementById('confirm-cancel');
+      const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); okBtn.onclick = null; cancelBtn.onclick = null; };
+      okBtn.onclick = () => { cleanup(); onOk(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function getSlotOptions(slotId) {
+      const slot = MEAL_SLOTS.find(s => s.id === slotId);
+      if (!slot) return [];
+      const custom = (state.customMealAlts && state.customMealAlts[slotId]) || [];
+      return [...slot.options, ...custom];
+    }
+
+    function getDayLog(week, day) {
+      const k = slotKey(week, day);
+      if (!state.dailyLogs[k]) {
+        state.dailyLogs[k] = {
+          weight: '', dayType: 'work_only', refeed: false,
+          workoutStatus: '', workoutDayId: '', workoutNote: '',
+          selectedAlts: { breakfast: 'bf_base', pre: 'pre_base', post: 'post_base', yogurt: 'yg_base', home: 'hm_base' },
+          meals: { breakfast: false, pre: false, post: false, yogurt: false, home: false, refeed_extra: false },
+          extras: [], creatine: false, water: 0, notes: '',
+        };
+      }
+      if (!state.dailyLogs[k].selectedAlts) {
+        state.dailyLogs[k].selectedAlts = { breakfast: 'bf_base', pre: 'pre_base', post: 'post_base', yogurt: 'yg_base', home: 'hm_base' };
+      }
+      if (!Array.isArray(state.dailyLogs[k].extras)) state.dailyLogs[k].extras = [];
+      return state.dailyLogs[k];
+    }
+
+    function mealText(mealObj) {
+      const mode = state.settings.weightDisplay || 'both';
+      return mealObj[mode] || mealObj.both;
+    }
+
+    function calcDayMacros(log) {
+      const target = { kcal: 0, p: 0, c: 0, f: 0 };
+      const eaten = { kcal: 0, p: 0, c: 0, f: 0 };
+      let checkedCount = 0;
+      const totalMeals = MEAL_SLOTS.length + (log.refeed ? 1 : 0);
+      MEAL_SLOTS.forEach(slot => {
+        const opts = getSlotOptions(slot.id);
+        const selId = log.selectedAlts[slot.id];
+        const opt = opts.find(o => o.id === selId) || opts[0];
+        target.kcal += opt.kcal; target.p += opt.p; target.c += opt.c; target.f += opt.f;
+        if (log.meals && log.meals[slot.id]) {
+          eaten.kcal += opt.kcal; eaten.p += opt.p; eaten.c += opt.c; eaten.f += opt.f;
+          checkedCount++;
+        }
+      });
+      if (log.refeed) {
+        target.kcal += REFEED_BLOCK.kcal; target.p += REFEED_BLOCK.p; target.c += REFEED_BLOCK.c; target.f += REFEED_BLOCK.f;
+        if (log.meals && log.meals.refeed_extra) {
+          eaten.kcal += REFEED_BLOCK.kcal; eaten.p += REFEED_BLOCK.p; eaten.c += REFEED_BLOCK.c; eaten.f += REFEED_BLOCK.f;
+          checkedCount++;
+        }
+      }
+      (log.extras || []).forEach(ex => {
+        eaten.kcal += parseFloat(ex.kcal) || 0;
+        eaten.p += parseFloat(ex.p) || 0;
+        eaten.c += parseFloat(ex.c) || 0;
+        eaten.f += parseFloat(ex.f) || 0;
+      });
+      return { target, eaten, checkedCount, totalMeals };
+    }
+
+    function calcWeekStats(weekNum) {
+      const weights = [];
+      let creatineDays = 0, workoutDays = 0, refeedDays = 0;
+      for (let d = 1; d <= 7; d++) {
+        const log = state.dailyLogs[slotKey(weekNum, d)];
+        if (!log) continue;
+        if (isNum(log.weight)) weights.push(parseFloat(log.weight));
+        if (log.creatine) creatineDays++;
+        if (log.workoutStatus === 'done') workoutDays++;
+        if (log.refeed) refeedDays++;
+      }
+      const avgWeight = weights.length ? weights.reduce((a, b) => a + b, 0) / weights.length : null;
+      const m = state.measurements[String(weekNum)] || {};
+      const waist = isNum(m.waist) ? parseFloat(m.waist) : null;
+      return { weekNum, avgWeight, weighDays: weights.length, waist, creatineDays, workoutDays, refeedDays };
+    }
+
+    /* ============================================================
+     * Inline SVG Line Chart
+     * ============================================================ */
+    function buildSVGLineChart(labels, datasets, unit = '') {
+      const W = 560, H = 200, padL = 44, padR = 16, padT = 18, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridCol = isDark ? '#1E293B' : '#E2E8F0';
+      const txtCol = isDark ? '#94A3B8' : '#64748B';
+      const allVals = [];
+      datasets.forEach(ds => ds.data.forEach(v => { if (isNum(v)) allVals.push(Number(v)); }));
+      if (allVals.length === 0) return `<div class="h-full flex items-center justify-center text-xs text-slate-400">سجّل أول قراءة عشان يظهر الرسم البياني</div>`;
+      let minV = Math.min(...allVals), maxV = Math.max(...allVals);
+      if (minV === maxV) { minV -= 1; maxV += 1; }
+      else { const margin = (maxV - minV) * 0.16; minV -= margin; maxV += margin; }
+      const xFor = i => padL + (labels.length === 1 ? plotW / 2 : (i / (labels.length - 1)) * plotW);
+      const yFor = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+      let gridSvg = '';
+      for (let s = 0; s <= 3; s++) {
+        const val = minV + ((maxV - minV) * s) / 3;
+        const y = yFor(val);
+        gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${gridCol}" stroke-width="1" />`;
+        gridSvg += `<text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${txtCol}" font-size="10" font-family="Cairo">${val.toFixed(1)}</text>`;
+      }
+      const xLabelsSvg = labels.map((lbl, i) => `<text x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${txtCol}" font-size="10.5" font-family="Cairo">${lbl}</text>`).join('');
+      let linesSvg = '';
+      datasets.forEach(ds => {
+        const segments = []; let curSeg = [];
+        ds.data.forEach((v, i) => {
+          if (isNum(v)) curSeg.push({ x: xFor(i), y: yFor(Number(v)), v: Number(v), lbl: labels[i] });
+          else if (curSeg.length) { segments.push(curSeg); curSeg = []; }
+        });
+        if (curSeg.length) segments.push(curSeg);
+        segments.forEach(seg => {
+          if (seg.length >= 2) {
+            const d = seg.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+            if (ds.fill) linesSvg += `<path d="${d} L${seg[seg.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${seg[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z" fill="${ds.color}" fill-opacity="0.08" />`;
+            linesSvg += `<path d="${d}" fill="none" stroke="${ds.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+          }
+          seg.forEach(p => {
+            linesSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${ds.color}" stroke="${isDark ? '#0F172A' : '#FFFFFF'}" stroke-width="1.5"><title>${p.lbl}: ${p.v.toFixed(1)} ${unit}</title></circle>`;
+          });
+        });
+      });
+      return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${gridSvg}${xLabelsSvg}${linesSvg}</svg>`;
+    }
+
+    /* ============================================================
+     * Theme & Navigation
+     * ============================================================ */
+    function applyTheme() { document.documentElement.classList.toggle('dark', !!state.settings.darkMode); }
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === activeTab;
+        btn.className = `nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 ${
+          active ? 'bg-[#F0FDFA] text-[#0F766E] dark:bg-teal-950/60 dark:text-teal-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+      document.querySelectorAll('.nav-btn-m').forEach(btn => {
+        const active = btn.dataset.tab === activeTab;
+        btn.className = `nav-btn-m flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition ${
+          active ? 'text-[#0F766E] dark:text-teal-400' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+    }
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      updateNavStyles();
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function renderActiveTab() {
+      if (activeTab === 'today') renderToday();
+      else if (activeTab === 'dashboard') renderDashboard();
+      else if (activeTab === 'measurements') renderMeasurements();
+      else if (activeTab === 'strength') renderStrength();
+      else if (activeTab === 'guide') renderGuide();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ============================================================
+     * TAB 1: TODAY
+     * ============================================================ */
+    function renderToday() {
+      const container = document.getElementById('tab-today');
+      const { week, day } = selectedSlot;
+      const log = getDayLog(week, day);
+      const isoDate = dateForSlot(week, day);
+      const { target, eaten, checkedCount, totalMeals } = calcDayMacros(log);
+      const pct = target.kcal > 0 ? Math.min(100, Math.round((eaten.kcal / target.kcal) * 100)) : 0;
+
+      const prevIdx = (week - 1) * 7 + (day - 1) - 1;
+      let prevDiff = null;
+      if (prevIdx >= 0) {
+        const pw = state.dailyLogs[slotKey(Math.floor(prevIdx / 7) + 1, (prevIdx % 7) + 1)]?.weight;
+        if (isNum(log.weight) && isNum(pw)) prevDiff = parseFloat(log.weight) - parseFloat(pw);
+      }
+      const weekStats = calcWeekStats(week);
+
+      const phaseBadge = week <= 3
+        ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E] border border-amber-200/70">تشبع كرياتين — احكم بالوسط</span>`
+        : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0FDFA] text-[#0F766E] border border-teal-200/70">متابعة صافية</span>`;
+
+      const caffeineTip = log.dayType === 'long_day'
+        ? '☕ يوم طويل (هتنام 6–7 م): قهوة قبل تمرين 3 ص مناسبة.'
+        : log.dayType === 'work_only'
+          ? '☕ شغل بس (هتنام 8–9 ص): خد القهوة قبل 12 ص أو بلاش عشان نومك العميق.'
+          : '☕ يوم إجازة — خد قهوتك بدري عشان نومك يفضل منتظم.';
+
+      const trainingDays = state.trainingPlan.days || [];
+      const shopSum = getShoppingSummary('weekly');
+
+      container.innerHTML = `
+        ${!hasStartDate() ? `
+          <div class="card p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#0F766E]"></i>
+                <span>تاريخ البداية: <b class="text-slate-900 dark:text-white">لسه محددتش</b></span>
+              </div>
+              <button id="toggle-start-picker" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#F0FDFA] text-[#0F766E] dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200/70">
+                ${showStartDatePicker ? 'إغلاق' : 'حدد البداية'}
+              </button>
+            </div>
+            ${showStartDatePicker ? `
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                <input id="inline-start-date" type="date" class="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+                <button id="start-today-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F766E] text-white">ابدأ اليوم</button>
+                <button id="start-tomorrow-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700">ابدأ بكرة</button>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <!-- Day Navigation Bar -->
+        <div class="card p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="prev-day-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            <div class="px-1.5 text-center sm:text-right">
+              <div class="text-sm font-bold leading-tight">${hasStartDate() ? `${dayNameAr(isoDate)}، ${formatDateAr(isoDate, true)}` : `الأسبوع ${week} — اليوم ${day}`}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${hasStartDate() ? `الأسبوع ${week} — اليوم ${day}` : 'بانتظار تحديد تاريخ البداية'}</div>
+            </div>
+            <button id="next-day-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            ${phaseBadge}
+            ${shopSum.notDone > 0 ? `<button id="today-shop-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E] border border-amber-200/70 hover:brightness-95 transition">🛒 المشتريات: ناقص ${shopSum.notDone} صنف</button>` : ''}
+            <select id="week-jump-select" class="h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-semibold">
+              ${[1,2,3,4,5,6,7,8].map(w => `<option value="${w}" ${w === week ? 'selected' : ''}>أسبوع ${w}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Calories & Macros Card -->
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">السعرات المسجّلة اليوم</p>
+              <div class="text-xl font-extrabold tabular-nums leading-tight mt-0.5">
+                <span class="text-[#0F766E] dark:text-teal-400">${Math.round(eaten.kcal)}</span>
+                <span class="text-sm font-semibold text-slate-400">/ ${Math.round(target.kcal)} سعر</span>
+              </div>
+            </div>
+            <div class="text-left">
+              <div class="text-lg font-extrabold tabular-nums">${pct}%</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${checkedCount} / ${totalMeals} وجبات</div>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full bg-[#0F766E] rounded-full transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 py-1.5 px-2"><div class="text-[11px] text-slate-500">بروتين</div><div class="text-xs sm:text-sm font-bold tabular-nums">${fmtNum(eaten.p, 1)} / ${fmtNum(target.p, 1)} جم</div></div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 py-1.5 px-2"><div class="text-[11px] text-slate-500">كارب</div><div class="text-xs sm:text-sm font-bold tabular-nums">${fmtNum(eaten.c, 1)} / ${fmtNum(target.c, 1)} جم</div></div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 py-1.5 px-2"><div class="text-[11px] text-slate-500">دهون</div><div class="text-xs sm:text-sm font-bold tabular-nums">${fmtNum(eaten.f, 1)} / ${fmtNum(target.f, 1)} جم</div></div>
+          </div>
+          ${log.refeed ? `<div class="rounded-xl bg-[#FEF3C7] border border-amber-200 px-3 py-2 text-xs font-semibold text-[#92400E]">⚡ يوم Refeed محسوب (+750 سعر كارب نضيف) — طبيعي الميزان يزيد 0.8–1.5 كجم مية وجليكوجين تاني يوم.</div>` : ''}
+        </div>
+
+        <!-- Weight & Day Context -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="scale" class="w-4 h-4 text-[#0F766E]"></i>الوزن الصباحي (كجم)</h2>
+              <div class="text-xs font-semibold tabular-nums text-slate-500">متوسط الأسبوع: <b class="text-slate-800 dark:text-slate-200">${weekStats.avgWeight ? fmtNum(weekStats.avgWeight, 2) : '—'}</b></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <input id="today-weight" type="number" step="0.1" inputmode="decimal" placeholder="مثلاً 79.6" value="${log.weight}"
+                class="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-base font-bold tabular-nums focus:outline-none focus:border-[#0F766E]" />
+              <div class="shrink-0 text-center px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 min-w-[74px]">
+                <div class="text-[10px] text-slate-500">عن أمس</div>
+                <div class="text-xs font-bold tabular-nums ${prevDiff === null ? '' : prevDiff < 0 ? 'text-emerald-600' : prevDiff > 0 ? 'text-rose-500' : ''}">${prevDiff === null ? '—' : fmtSigned(prevDiff, 1)}</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">بعد أطول نومة ← الحمام ← قبل أي أكل/شرب.</p>
+          </div>
+
+          <div class="card p-4 space-y-3">
+            <h2 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#0F766E]"></i>نوع اليوم والـ Refeed</h2>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-500 font-semibold shrink-0">نوع اليوم</span>
+                <div class="grid grid-cols-3 gap-1 w-full max-w-[235px]">
+                  ${[['work_only','شغل بس'],['long_day','يوم طويل'],['off','إجازة']].map(([v,lbl]) => `
+                    <button data-daytype="${v}" class="py-1.5 rounded-lg text-xs font-semibold border transition ${log.dayType === v ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${lbl}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-500 font-semibold shrink-0">يوم Refeed؟</span>
+                <div class="grid grid-cols-2 gap-1 w-full max-w-[165px]">
+                  <button data-refeed="false" class="py-1.5 rounded-lg text-xs font-semibold border transition ${!log.refeed ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 border-slate-800' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">لا</button>
+                  <button data-refeed="true" class="py-1.5 rounded-lg text-xs font-semibold border transition ${log.refeed ? 'bg-amber-500 text-white border-amber-500' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">Refeed (+750)</button>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-lg px-2.5 py-1.5">${caffeineTip}</p>
+          </div>
+        </div>
+
+        <!-- 5 Meal Cards (with per-meal Alternative Dropdown + AI Button) -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="utensils" class="w-4 h-4 text-[#0F766E]"></i>وجباتي اليوم — الـ 5 بلوكات</h2>
+            <button id="check-all-meals" class="text-xs font-semibold text-[#0F766E] dark:text-teal-400 hover:underline">${checkedCount === totalMeals ? 'إلغاء الكل' : 'تحديد الكل'}</button>
+          </div>
+
+          <!-- Global Weight Display Toggle -->
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+            ${[['both','نيء + مستوي'],['cooked','بعد الطبخ بس'],['raw','نيء بس']].map(([k,lbl]) => `
+              <button data-wdisp="${k}" class="py-1.5 rounded-lg text-[11px] font-bold transition ${(state.settings.weightDisplay || 'both') === k ? 'bg-white dark:bg-slate-900 text-[#0F766E] dark:text-teal-400 shadow-xs' : 'text-slate-500'}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2.5">
+            ${MEAL_SLOTS.map(slot => {
+              const opts = getSlotOptions(slot.id);
+              const selId = log.selectedAlts[slot.id];
+              const opt = opts.find(o => o.id === selId) || opts[0];
+              const checked = !!(log.meals && log.meals[slot.id]);
+              return `
+                <div class="rounded-xl border transition ${checked ? 'bg-teal-50/50 dark:bg-teal-950/30 border-teal-200 dark:border-teal-800/60' : 'border-slate-200 dark:border-slate-800'}">
+                  <button data-meal="${slot.id}" class="w-full text-right p-3 flex items-start gap-3">
+                    <div class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${checked ? 'bg-[#0F766E] border-[#0F766E] text-white' : 'border-slate-300 dark:border-slate-600'}">
+                      ${checked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-1">
+                        <div class="min-w-0">
+                          <span class="text-[10px] font-bold text-[#0F766E] dark:text-teal-400">${slot.order}. ${slot.label}</span>
+                          <span class="text-[10px] text-slate-400 mr-1">${slot.timeHint}</span>
+                          <div class="text-xs sm:text-sm font-bold ${checked ? 'line-through text-slate-500' : ''}">${escapeHtml(opt.name)}</div>
+                        </div>
+                        <span class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${Math.round(opt.kcal)} سعر • ${fmtNum(opt.p,1)}P</span>
+                      </div>
+                      <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(mealText(opt))}</p>
+                    </div>
+                  </button>
+                  <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
+                    <select data-select-alt="${slot.id}" class="flex-1 h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold truncate">
+                      ${opts.map((o, idx) => `<option value="${escapeAttr(o.id)}" ${o.id === opt.id ? 'selected' : ''}>${idx === 0 ? 'الأساسي: ' : 'بديل: '}${escapeHtml(o.name)} (${Math.round(o.kcal)} سعر)</option>`).join('')}
+                    </select>
+                    <button data-ai-slot="${slot.id}" class="h-8 px-2.5 rounded-lg text-[11px] font-bold bg-[#F0FDFA] text-[#0F766E] dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200/70 shrink-0 flex items-center gap-1">
+                      <i data-lucide="sparkles" class="w-3 h-3"></i>بديل AI
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            ${log.refeed ? `
+              <div class="rounded-xl border border-amber-200/80 bg-[#FEF3C7]/40 p-3 flex items-start gap-3">
+                <button data-meal="refeed_extra" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${log.meals.refeed_extra ? 'bg-amber-600 border-amber-600 text-white' : 'border-amber-400'}">
+                  ${log.meals.refeed_extra ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </button>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-xs sm:text-sm font-bold text-[#92400E]">${REFEED_BLOCK.label} — ${REFEED_BLOCK.name}</span>
+                    <span class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-white/80 text-[#92400E]">+${REFEED_BLOCK.kcal} سعر</span>
+                  </div>
+                  <p class="text-[11px] text-amber-900/80 mt-1 leading-relaxed">${escapeHtml(mealText(REFEED_BLOCK))}</p>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Quick Extra / Snack Adder -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">أكل إضافي / سناك (اختياري)</span>
+              <button id="goto-ai-conv" class="text-[11px] font-semibold text-[#0F766E] hover:underline flex items-center gap-1"><i data-lucide="sparkles" class="w-3 h-3"></i>المحوّل الذكي AI</button>
+            </div>
+            <div class="grid grid-cols-12 gap-1.5">
+              <input id="extra-name" type="text" placeholder="مثلاً: تفاحة" class="col-span-5 h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+              <input id="extra-kcal" type="number" placeholder="سعرات" class="col-span-2 h-9 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs tabular-nums" />
+              <input id="extra-p" type="number" placeholder="بروتين" class="col-span-2 h-9 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs tabular-nums" />
+              <button id="add-extra-btn" class="col-span-3 h-9 rounded-lg bg-[#0F766E] text-white text-xs font-bold">+ إضافة</button>
+            </div>
+            ${log.extras.length ? `
+              <div class="space-y-1">
+                ${log.extras.map(ex => `
+                  <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-xs">
+                    <span class="font-semibold">${escapeHtml(ex.name)}</span>
+                    <div class="flex items-center gap-2 tabular-nums">
+                      <span class="text-slate-500">${Math.round(ex.kcal)} سعر • ${ex.p || 0}P</span>
+                      <button data-del-extra="${ex.id}" class="text-rose-500 font-bold">×</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Workout + Hydration -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="dumbbell" class="w-4 h-4 text-[#0F766E]"></i>تمرين الحديد</h2>
+              <button id="goto-strength-btn" class="text-xs font-semibold text-[#0F766E] hover:underline shrink-0">الأوزان ←</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[['done','تم'],['rest','راحة'],['pending','تأجيل']].map(([v,lbl]) => {
+                let cls = 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+                if (log.workoutStatus === v) cls = v === 'done' ? 'bg-[#166534] text-white border-[#166534]' : v === 'pending' ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-700 text-white border-slate-700';
+                return `<button data-workout="${v}" class="py-2 rounded-xl text-xs font-semibold border transition ${cls}">${lbl}</button>`;
+              }).join('')}
+            </div>
+            ${trainingDays.length > 0 ? `<select id="today-workout-day" class="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold"><option value="">اختر يوم التمرين</option>${trainingDays.map(d => `<option value="${d.id}" ${log.workoutDayId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}</select>` : `<p class="text-[11px] text-slate-400">في انتظار جدول الكابتن — ضيفه من تبويب "الأوزان".</p>`}
+            <input id="today-workout-note" type="text" placeholder="ملاحظة تمرين…" value="${escapeAttr(log.workoutNote || '')}" class="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-xs" />
+          </div>
+
+          <div class="card p-4 space-y-3">
+            <h2 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="droplets" class="w-4 h-4 text-[#0F766E]"></i>المية والكرياتين</h2>
+            <button id="toggle-creatine" class="w-full py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-between transition ${log.creatine ? 'bg-[#DCFCE7] border-emerald-300 text-[#166534]' : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">
+              <span>كرياتين 5 جم يومياً</span><span>${log.creatine ? 'تم ✓' : 'لسه'}</span>
+            </button>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs"><span class="font-semibold text-slate-500">المية (الهدف 3–3.5 لتر)</span><span class="font-bold tabular-nums">${fmtNum(log.water || 0, 1)} / 4.0 لتر</span></div>
+              <div class="flex items-center gap-2">
+                <button id="water-minus" class="w-12 h-10 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold">-0.5</button>
+                <div class="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:${Math.min(100, ((log.water || 0) / 3.5) * 100)}%"></div></div>
+                <button id="water-plus" class="w-12 h-10 rounded-xl bg-[#0F766E] text-white text-sm font-bold">+0.5</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-4 space-y-2">
+          <label for="today-notes" class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="notebook-pen" class="w-4 h-4 text-[#0F766E]"></i>ملاحظات اليوم</label>
+          <textarea id="today-notes" rows="2" placeholder="ساعات النوم، ملح، هبوط، أكل بيت…" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-xs sm:text-sm focus:outline-none focus:border-[#0F766E]">${escapeHtml(log.notes || '')}</textarea>
+        </div>
+      `;
+
+      // Bindings
+      const togglePicker = container.querySelector('#toggle-start-picker');
+      if (togglePicker) togglePicker.onclick = () => { showStartDatePicker = !showStartDatePicker; renderToday(); };
+      const inlineDate = container.querySelector('#inline-start-date');
+      if (inlineDate) inlineDate.onchange = (e) => { if (e.target.value) { state.settings.startDate = e.target.value; showStartDatePicker = false; saveState(); renderActiveTab(); showToast('تم تحديد تاريخ البداية'); } };
+      const startToday = container.querySelector('#start-today-btn');
+      if (startToday) startToday.onclick = () => { state.settings.startDate = toISO(new Date()); showStartDatePicker = false; saveState(); renderActiveTab(); showToast('تم تحديد البداية: اليوم'); };
+      const startTom = container.querySelector('#start-tomorrow-btn');
+      if (startTom) startTom.onclick = () => { state.settings.startDate = addDays(toISO(new Date()), 1); showStartDatePicker = false; saveState(); renderActiveTab(); showToast('تم تحديد البداية: بكرة'); };
+
+      container.querySelector('#prev-day-btn').onclick = () => { stepSlot(-1); renderActiveTab(); };
+      container.querySelector('#next-day-btn').onclick = () => { stepSlot(1); renderActiveTab(); };
+      container.querySelector('#week-jump-select').onchange = (e) => { selectedSlot = { week: Number(e.target.value), day: 1 }; renderActiveTab(); };
+      const todayShopPill = container.querySelector('#today-shop-pill');
+      if (todayShopPill) todayShopPill.onclick = () => { activeGuideSubTab = 'shop'; shopPeriod = 'weekly'; switchTab('guide'); };
+      container.querySelector('#goto-strength-btn').onclick = () => { selectedStrengthWeek = week; switchTab('strength'); };
+      container.querySelector('#goto-ai-conv').onclick = () => { activeGuideSubTab = 'converter'; switchTab('guide'); };
+
+      const wInput = container.querySelector('#today-weight');
+      wInput.oninput = (e) => { log.weight = e.target.value; saveState(); };
+      wInput.onblur = () => renderToday();
+
+      container.querySelectorAll('[data-daytype]').forEach(b => b.onclick = () => { log.dayType = b.dataset.daytype; saveState(); renderActiveTab(); });
+      container.querySelectorAll('[data-refeed]').forEach(b => b.onclick = () => { log.refeed = b.dataset.refeed === 'true'; saveState(); renderActiveTab(); });
+      container.querySelectorAll('[data-wdisp]').forEach(b => b.onclick = () => { state.settings.weightDisplay = b.dataset.wdisp; saveState(); renderActiveTab(); });
+      container.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => { log.meals[b.dataset.meal] = !log.meals[b.dataset.meal]; saveState(); renderActiveTab(); });
+      container.querySelectorAll('[data-select-alt]').forEach(sel => sel.onchange = (e) => { log.selectedAlts[sel.dataset.selectAlt] = e.target.value; saveState(); renderActiveTab(); showToast('تم تبديل البديل'); });
+      container.querySelectorAll('[data-ai-slot]').forEach(b => b.onclick = () => openAiMealModal(b.dataset.aiSlot));
+
+      container.querySelector('#check-all-meals').onclick = () => {
+        const ids = MEAL_SLOTS.map(s => s.id).concat(log.refeed ? ['refeed_extra'] : []);
+        const allChecked = ids.every(id => log.meals[id]);
+        ids.forEach(id => { log.meals[id] = !allChecked; });
+        saveState(); renderActiveTab();
+      };
+      container.querySelector('#add-extra-btn').onclick = () => {
+        const name = container.querySelector('#extra-name').value.trim();
+        const kcal = parseFloat(container.querySelector('#extra-kcal').value) || 0;
+        const p = parseFloat(container.querySelector('#extra-p').value) || 0;
+        if (!name || kcal <= 0) { showToast('اكتب اسم السناك والسعرات'); return; }
+        log.extras.push({ id: 'ex_' + Date.now(), name, kcal, p, c: 0, f: 0 });
+        saveState(); renderActiveTab();
+      };
+      container.querySelectorAll('[data-del-extra]').forEach(b => b.onclick = () => { log.extras = log.extras.filter(x => x.id !== b.dataset.delExtra); saveState(); renderActiveTab(); });
+      container.querySelectorAll('[data-workout]').forEach(b => b.onclick = () => { log.workoutStatus = log.workoutStatus === b.dataset.workout ? '' : b.dataset.workout; saveState(); renderActiveTab(); });
+      const wdSelect = container.querySelector('#today-workout-day');
+      if (wdSelect) wdSelect.onchange = (e) => { log.workoutDayId = e.target.value; saveState(); };
+      container.querySelector('#today-workout-note').oninput = (e) => { log.workoutNote = e.target.value; saveState(); };
+      container.querySelector('#toggle-creatine').onclick = () => { log.creatine = !log.creatine; saveState(); renderActiveTab(); };
+      container.querySelector('#water-minus').onclick = () => { log.water = Math.max(0, Math.round(((log.water || 0) - 0.5) * 10) / 10); saveState(); renderActiveTab(); };
+      container.querySelector('#water-plus').onclick = () => { log.water = Math.min(4, Math.round(((log.water || 0) + 0.5) * 10) / 10); saveState(); renderActiveTab(); };
+      container.querySelector('#today-notes').oninput = (e) => { log.notes = e.target.value; saveState(); };
+    }
+
+    /* ============================================================
+     * TAB 2: DASHBOARD (8 WEEKS)
+     * ============================================================ */
+    function getDecisionBadge(wStat, prevAvg, prevWaist) {
+      if (wStat.avgWeight === null && wStat.waist === null) return { text: 'لم يبدأ', cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800' };
+      if (wStat.weekNum <= 3) {
+        if (wStat.waist !== null && prevWaist !== null && wStat.waist < prevWaist) return { text: 'تشبع كرياتين — الوسط نازل', cls: 'bg-[#DCFCE7] text-[#166534]' };
+        return { text: 'تشبع كرياتين — احكم بالوسط', cls: 'bg-[#FEF3C7] text-[#92400E]' };
+      }
+      if (wStat.refeedDays > 0) return { text: 'Refeed — تجاهل المية', cls: 'bg-[#FEF3C7] text-[#92400E]' };
+      const wDiff = (wStat.avgWeight !== null && prevAvg !== null) ? (wStat.avgWeight - prevAvg) : null;
+      const waistDiff = (wStat.waist !== null && prevWaist !== null) ? (wStat.waist - prevWaist) : 0;
+      if (wDiff !== null && wDiff <= -1.2) return { text: 'نزول سريع — قيّم +150-200', cls: 'bg-[#FEE2E2] text-[#991B1B]' };
+      if (wDiff !== null && wDiff <= -0.35) return { text: 'ممتاز — كمّل', cls: 'bg-[#DCFCE7] text-[#166534]' };
+      if (wDiff !== null && wDiff > -0.2 && waistDiff >= 0) return { text: 'ثبات — زوّد خطوات', cls: 'bg-[#FEF3C7] text-[#92400E]' };
+      return { text: 'نزول هادي — راقب الوسط', cls: 'bg-slate-100 text-slate-600' };
+    }
+    function renderDashboard() {
+      const container = document.getElementById('tab-dashboard');
+      const baseW = isNum(state.settings.baselineWeight) ? parseFloat(state.settings.baselineWeight) : 80.0;
+      const baseWaist = isNum(state.measurements['0']?.waist) ? parseFloat(state.measurements['0'].waist) : null;
+      const weeks = []; let totalCreatine = 0, totalWorkouts = 0;
+      for (let w = 1; w <= 8; w++) { const ws = calcWeekStats(w); weeks.push(ws); totalCreatine += ws.creatineDays; totalWorkouts += ws.workoutDays; }
+      const validWeights = weeks.filter(w => w.avgWeight !== null);
+      const latestAvg = validWeights.length ? validWeights[validWeights.length - 1].avgWeight : null;
+      const totalWeightDiff = latestAvg !== null ? (latestAvg - baseW) : null;
+      const validWaists = weeks.filter(w => w.waist !== null);
+      const latestWaist = validWaists.length ? validWaists[validWaists.length - 1].waist : null;
+      const totalWaistDiff = (latestWaist !== null && baseWaist !== null) ? (latestWaist - baseWaist) : null;
+      const w4to8 = weeks.filter(w => w.weekNum >= 4 && w.avgWeight !== null);
+      const rate4to8 = w4to8.length >= 2 ? (w4to8[w4to8.length - 1].avgWeight - w4to8[0].avgWeight) / (w4to8[w4to8.length - 1].weekNum - w4to8[0].weekNum) : null;
+      const labels = ['بداية','أ1','أ2','أ3','أ4','أ5','أ6','أ7','أ8'];
+      container.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div class="card p-3"><div class="text-[11px] text-slate-500 font-semibold">الوزن الابتدائي</div><div class="text-lg font-extrabold tabular-nums mt-0.5">${fmtNum(baseW,1)} <span class="text-xs text-slate-400">كجم</span></div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-500 font-semibold">آخر متوسط</div><div class="text-lg font-extrabold tabular-nums mt-0.5">${latestAvg !== null ? fmtNum(latestAvg,2) : '—'} <span class="text-xs text-slate-400">كجم</span></div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-500 font-semibold">تغيّر الوزن</div><div class="text-lg font-extrabold tabular-nums mt-0.5 ${totalWeightDiff === null ? '' : totalWeightDiff < 0 ? 'text-emerald-600' : 'text-rose-500'}">${totalWeightDiff !== null ? fmtSigned(totalWeightDiff,2) : '—'}</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-500 font-semibold">فرق الوسط</div><div class="text-lg font-extrabold tabular-nums mt-0.5 ${totalWaistDiff === null ? '' : totalWaistDiff < 0 ? 'text-emerald-600' : 'text-rose-500'}">${totalWaistDiff !== null ? fmtSigned(totalWaistDiff,1) + ' سم' : '—'}</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-500 font-semibold">المعدل (أ4–أ8)</div><div class="text-lg font-extrabold tabular-nums mt-0.5">${rate4to8 !== null ? fmtSigned(rate4to8,2) : '—'} <span class="text-[10px] text-slate-400">/أسبوع</span></div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-500 font-semibold">الالتزام</div><div class="text-xs font-bold tabular-nums mt-1">${totalCreatine}/56 كرياتين<br>${totalWorkouts} حصة تمرين</div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+          <div class="card p-4 space-y-2"><h3 class="text-sm font-bold">مسار متوسط الوزن الأسبوعي (كجم)</h3><div class="h-48">${buildSVGLineChart(labels, [{ data: [baseW, ...weeks.map(w => w.avgWeight)], color: '#0F766E', fill: true }], 'كجم')}</div></div>
+          <div class="card p-4 space-y-2"><h3 class="text-sm font-bold">مسار مقاس الوسط الأسبوعي (سم)</h3><div class="h-48">${buildSVGLineChart(labels, [{ data: [baseWaist, ...weeks.map(w => w.waist)], color: '#0EA5E9', fill: true }], 'سم')}</div></div>
+        </div>
+        <div class="card overflow-hidden">
+          <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold">ملخص الـ 8 أسابيع</h3><span class="text-[11px] text-slate-500">اضغط على الأسبوع لعرض أيامه</span></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs whitespace-nowrap tabular-nums">
+              <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500"><tr><th class="py-2.5 px-3 text-right">الأسبوع</th><th class="py-2.5 px-2 text-center">المتوسط</th><th class="py-2.5 px-2 text-center">الفرق</th><th class="py-2.5 px-2 text-center">الوسط</th><th class="py-2.5 px-2 text-center">كرياتين</th><th class="py-2.5 px-2 text-center">تمرين</th><th class="py-2.5 px-3 text-right">القرار التلقائي</th></tr></thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${weeks.map((ws, idx) => {
+                  const prevAvg = idx === 0 ? baseW : weeks[idx - 1].avgWeight;
+                  const prevWaist = idx === 0 ? baseWaist : weeks[idx - 1].waist;
+                  const wDiff = (ws.avgWeight !== null && prevAvg !== null) ? ws.avgWeight - prevAvg : null;
+                  const badge = getDecisionBadge(ws, prevAvg, prevWaist);
+                  const isOpen = expandedDashboardWeek === ws.weekNum;
+                  return `<tr data-expand-week="${ws.weekNum}" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <td class="py-2.5 px-3"><div class="font-bold">أسبوع ${ws.weekNum} ${ws.refeedDays > 0 ? '⚡' : ''}</div><div class="text-[10px] text-slate-400">${hasStartDate() ? `${formatDateAr(dateForSlot(ws.weekNum,1))} – ${formatDateAr(dateForSlot(ws.weekNum,7))}` : 'بانتظار البداية'}</div></td>
+                    <td class="py-2.5 px-2 text-center font-bold">${ws.avgWeight !== null ? fmtNum(ws.avgWeight,2) : '—'}</td>
+                    <td class="py-2.5 px-2 text-center font-semibold ${wDiff === null ? '' : wDiff < 0 ? 'text-emerald-600' : wDiff > 0 ? 'text-rose-500' : ''}">${wDiff !== null ? fmtSigned(wDiff,2) : '—'}</td>
+                    <td class="py-2.5 px-2 text-center">${ws.waist !== null ? fmtNum(ws.waist,1) : '—'}</td>
+                    <td class="py-2.5 px-2 text-center">${ws.creatineDays}/7</td>
+                    <td class="py-2.5 px-2 text-center">${ws.workoutDays}</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge.cls}">${badge.text}</span></td>
+                  </tr>
+                  ${isOpen ? `<tr class="bg-slate-50/70 dark:bg-slate-900/70"><td colspan="7" class="p-3"><div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5">${[1,2,3,4,5,6,7].map(d => { const dl = state.dailyLogs[slotKey(ws.weekNum, d)]; const dIso = dateForSlot(ws.weekNum, d); return `<button data-jump-w="${ws.weekNum}" data-jump-d="${d}" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-right hover:border-[#0F766E]"><div class="text-[10px] text-slate-400">${hasStartDate() ? `${dayNameAr(dIso)} ${parseISO(dIso).getDate()}` : `اليوم ${d}`}</div><div class="text-xs font-bold mt-0.5">${dl && isNum(dl.weight) ? dl.weight + ' كجم' : '—'}</div></button>`; }).join('')}</div></td></tr>` : ''}`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      container.querySelectorAll('[data-expand-week]').forEach(r => r.onclick = () => { const w = Number(r.dataset.expandWeek); expandedDashboardWeek = expandedDashboardWeek === w ? null : w; renderDashboard(); });
+      container.querySelectorAll('[data-jump-w]').forEach(b => b.onclick = (e) => { e.stopPropagation(); selectedSlot = { week: Number(b.dataset.jumpW), day: Number(b.dataset.jumpD) }; switchTab('today'); });
+    }
+
+    /* ============================================================
+     * TAB 3: MEASUREMENTS
+     * ============================================================ */
+    const MEASURE_FIELDS = [
+      { key: 'waist', label: 'الوسط عند السُرة (سم)', primary: true },
+      { key: 'neck', label: 'الرقبة (سم)' },
+      { key: 'chest', label: 'الصدر (سم)' },
+      { key: 'arm', label: 'الذراع (سم)' },
+      { key: 'hip', label: 'الحوض / الأرداف (سم)' },
+      { key: 'thigh', label: 'الفخذ (سم)' },
+    ];
+    function calcNavyBodyFat(waist, neck, height) {
+      if (!isNum(waist) || !isNum(neck) || !isNum(height)) return null;
+      const w = parseFloat(waist), n = parseFloat(neck), h = parseFloat(height);
+      if (w <= n || h <= 0) return null;
+      const bf = 495 / (1.0324 - 0.19077 * Math.log10(w - n) + 0.15456 * Math.log10(h)) - 450;
+      return (isNaN(bf) || !isFinite(bf) || bf < 2 || bf > 60) ? null : bf;
+    }
+    function renderMeasurements() {
+      const container = document.getElementById('tab-measurements');
+      const wk = selectedMeasureWeek;
+      if (!state.measurements[wk]) state.measurements[wk] = { waist: '', neck: '', chest: '', arm: '', hip: '', thigh: '', photo: false, photoData: '' };
+      const cur = state.measurements[wk], base = state.measurements['0'] || {};
+      const bf = calcNavyBodyFat(cur.waist, cur.neck, state.settings.height);
+      const labels = ['بداية','أ1','أ2','أ3','أ4','أ5','أ6','أ7','أ8'];
+      const series = ['0','1','2','3','4','5','6','7','8'].map(k => isNum(state.measurements[k]?.[selectedMeasureChartKey]) ? parseFloat(state.measurements[k][selectedMeasureChartKey]) : null);
+      container.innerHTML = `
+        <div class="rounded-xl bg-[#F0FDFA] dark:bg-teal-950/40 border border-teal-200/70 px-3.5 py-2.5 text-xs text-teal-900 dark:text-teal-200">قيس مرة أسبوعياً بعد الصحيان قبل الأكل. <b>الوسط عند السُرة بالظبط</b> بعد زفير عادي بدون شفط.</div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">${['0','1','2','3','4','5','6','7','8'].map(k => `<button data-mw="${k}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border ${wk === k ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${k === '0' ? 'البداية' : 'أسبوع ' + k}</button>`).join('')}</div>
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-bold">${wk === '0' ? 'مقاسات البداية' : 'مقاسات أسبوع ' + wk}</h2>${bf !== null ? `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">نسبة دهون تقديرية (US Navy): <b>${fmtNum(bf,1)}%</b></span>` : ''}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${MEASURE_FIELDS.map(f => { const val = cur[f.key] ?? ''; const dBase = (isNum(val) && isNum(base[f.key]) && wk !== '0') ? (parseFloat(val) - parseFloat(base[f.key])) : null; return `<div class="p-3 rounded-xl border ${f.primary ? 'border-[#0F766E]/50 bg-[#F0FDFA]/50 dark:bg-teal-950/20' : 'border-slate-200 dark:border-slate-800'} space-y-1.5"><label class="text-xs font-bold block ${f.primary ? 'text-[#0F766E]' : ''}">${f.label}</label><input data-mfield="${f.key}" type="number" step="0.1" inputmode="decimal" placeholder="سم" value="${val}" class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold tabular-nums" />${dBase !== null ? `<div class="text-[10px] text-slate-500">عن البداية: <b class="${dBase < 0 ? 'text-emerald-600' : dBase > 0 ? 'text-rose-500' : ''}">${fmtSigned(dBase,1)} سم</b></div>` : ''}</div>`; }).join('')}</div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold">صور التقدم</span><div class="flex items-center gap-2"><button id="upload-photo-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700">رفع صورة (محلي)</button><button id="toggle-photo" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border ${cur.photo ? 'bg-[#166534] text-white border-[#166534]' : 'border-slate-200 dark:border-slate-700'}">${cur.photo ? 'تم ✓' : 'لم يتم'}</button></div></div>
+          ${cur.photoData ? `<div class="relative inline-block"><img src="${cur.photoData}" alt="صورة التقدم" class="h-32 w-auto rounded-xl border object-cover" /><button id="remove-photo-btn" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold">×</button></div>` : ''}
+        </div>
+        <div class="card p-4 space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold">تطور المقاس</h3><select id="measure-chart-select" class="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">${MEASURE_FIELDS.map(f => `<option value="${f.key}" ${selectedMeasureChartKey === f.key ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div><div class="h-48">${buildSVGLineChart(labels, [{ data: series, color: '#0F766E', fill: true }], 'سم')}</div></div>
+      `;
+      container.querySelectorAll('[data-mw]').forEach(b => b.onclick = () => { selectedMeasureWeek = b.dataset.mw; renderMeasurements(); });
+      container.querySelectorAll('[data-mfield]').forEach(inp => { inp.oninput = (e) => { cur[inp.dataset.mfield] = e.target.value; saveState(); }; inp.onblur = () => renderMeasurements(); });
+      container.querySelector('#toggle-photo').onclick = () => { cur.photo = !cur.photo; saveState(); renderMeasurements(); };
+      container.querySelector('#upload-photo-btn').onclick = () => document.getElementById('photo-file-input').click();
+      const rm = container.querySelector('#remove-photo-btn'); if (rm) rm.onclick = () => { cur.photoData = ''; saveState(); renderMeasurements(); };
+      container.querySelector('#measure-chart-select').onchange = (e) => { selectedMeasureChartKey = e.target.value; renderMeasurements(); };
+    }
+
+    /* ============================================================
+     * TAB 4: STRENGTH LOG (Pending Coach)
+     * ============================================================ */
+    function calcE1RM(weight, reps) { if (!isNum(weight) || !isNum(reps)) return null; const w = parseFloat(weight), r = parseFloat(reps); return (w <= 0 || r <= 0) ? null : w * (1 + r / 30); }
+    function getAllExercises() { const list = []; (state.trainingPlan.days || []).forEach(d => (d.exercises || []).forEach(ex => list.push({ ...ex, dayName: d.name, dayId: d.id }))); return list; }
+    function renderStrength() {
+      const container = document.getElementById('tab-strength');
+      const plan = state.trainingPlan, days = plan.days || [], allEx = getAllExercises(), wk = selectedStrengthWeek;
+      if (!state.strength[wk]) state.strength[wk] = {};
+      if (allEx.length && !allEx.some(e => e.id === selectedExerciseChartId)) selectedExerciseChartId = allEx[0].id;
+      let trackingHtml = '';
+      if (allEx.length > 0) {
+        const summaries = allEx.map(ex => {
+          const pts = []; for (let w = 1; w <= 8; w++) { const r = state.strength[w]?.[ex.id]; const e = r ? calcE1RM(r.weight, r.reps) : null; if (e !== null) pts.push({ w, e }); }
+          const first = pts[0] || null, last = pts[pts.length - 1] || null;
+          return { ex, first, last, diff: (first && last && pts.length >= 2) ? last.e - first.e : null };
+        });
+        const activeEx = allEx.find(e => e.id === selectedExerciseChartId) || allEx[0];
+        trackingHtml = `
+          <div class="card overflow-hidden">
+            <div class="p-3.5 border-b border-slate-100 dark:border-slate-800"><h3 class="text-sm font-bold">مقارنة القوة (اضغط على التمرين للرسم)</h3></div>
+            <div class="overflow-x-auto"><table class="w-full text-xs whitespace-nowrap tabular-nums"><thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500"><tr><th class="py-2 px-3 text-right">التمرين</th><th class="py-2 px-2 text-center">البداية</th><th class="py-2 px-2 text-center">الأخير</th><th class="py-2 px-2 text-center">الفرق</th><th class="py-2 px-3 text-center">الحالة</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${summaries.map(s => `<tr data-pick-ex="${s.ex.id}" class="cursor-pointer hover:bg-slate-50 ${selectedExerciseChartId === s.ex.id ? 'bg-[#F0FDFA]' : ''}"><td class="py-2 px-3 font-semibold">${escapeHtml(s.ex.name)} <span class="text-[10px] text-slate-400">(${escapeHtml(s.ex.dayName)})</span></td><td class="py-2 px-2 text-center">${s.first ? fmtNum(s.first.e,1) : '—'}</td><td class="py-2 px-2 text-center font-bold">${s.last ? fmtNum(s.last.e,1) : '—'}</td><td class="py-2 px-2 text-center font-semibold ${s.diff === null ? '' : s.diff > 0 ? 'text-emerald-600' : s.diff < 0 ? 'text-rose-500' : ''}">${s.diff !== null ? fmtSigned(s.diff,1) : '—'}</td><td class="py-2 px-3 text-center">${s.diff === null ? '—' : s.diff > 0.5 ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#DCFCE7] text-[#166534]">↑ زيادة</span>' : s.diff < -0.5 ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#FEE2E2] text-[#991B1B]">↓ نقص</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#FEF3C7] text-[#92400E]">→ ثابت</span>'}</td></tr>`).join('')}</tbody></table></div>
+          </div>
+          <div class="card p-4 space-y-2"><h3 class="text-sm font-bold">تطور تمرين: ${escapeHtml(activeEx.name)}</h3><div class="h-48">${buildSVGLineChart(['أ1','أ2','أ3','أ4','أ5','أ6','أ7','أ8'], [{ data: [1,2,3,4,5,6,7,8].map(w => { const r = state.strength[w]?.[activeEx.id]; return r ? calcE1RM(r.weight, r.reps) : null; }), color: '#0F766E', fill: true }], 'كجم')}</div></div>
+        `;
+      }
+      container.innerHTML = `
+        <div class="card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2"><label class="text-[11px] font-semibold text-slate-500 block mb-1">اسم نظام التمرين</label><input id="plan-name" type="text" placeholder="مثال: أرنولد سبليت" value="${escapeAttr(plan.name || '')}" class="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" /></div>
+          <div><label class="text-[11px] font-semibold text-slate-500 block mb-1">أيام التمرين في الأسبوع</label><input id="plan-dpw" type="number" min="1" max="7" placeholder="مثال: 6" value="${plan.daysPerWeek || ''}" class="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums" /></div>
+        </div>
+        ${days.length === 0 ? `
+          <div class="card p-6 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-[#F0FDFA] text-[#0F766E] flex items-center justify-center"><i data-lucide="clipboard-list" class="w-6 h-6"></i></div>
+            <h2 class="text-base font-bold">في انتظار جدول الكابتن</h2>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">أول ما تقعد مع الكابتن ويحددلك النظام والتمارين، ضيفهم هنا لمتابعة الأوزان والعدات و e1RM.</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button id="add-day-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F766E] text-white">ابدأ بإضافة تمارينك</button>
+              <button id="load-arnold-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">تحميل قالب أرنولد سبليت مبدئي (قابل للتعديل)</button>
+            </div>
+          </div>
+        ` : `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">${[1,2,3,4,5,6,7,8].map(w => `<button data-sw="${w}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border ${wk === w ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">أسبوع ${w}</button>`).join('')}</div>
+            <button id="add-day-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0F766E] text-white">+ إضافة يوم</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${days.map(day => `<div class="card p-4 space-y-3"><div class="flex items-center justify-between gap-2"><input data-day-name="${day.id}" type="text" value="${escapeAttr(day.name)}" class="font-bold text-sm text-[#0F766E] bg-transparent flex-1 focus:outline-none" /><button data-del-day="${day.id}" class="text-xs text-rose-500">حذف</button></div><div class="space-y-2">${(day.exercises || []).map(ex => { const rec = state.strength[wk][ex.id] || { weight: '', reps: '' }; const e1 = calcE1RM(rec.weight, rec.reps); return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2"><div class="flex items-center justify-between gap-2"><input data-ex-name="${ex.id}" data-ex-day="${day.id}" type="text" value="${escapeAttr(ex.name)}" class="w-full bg-transparent text-xs font-bold focus:outline-none" /><button data-del-ex="${ex.id}" data-ex-day="${day.id}" class="text-rose-500 font-bold">×</button></div><div class="grid grid-cols-3 gap-2 items-end"><div><label class="text-[10px] text-slate-500 block">وزن (كجم)</label><input data-lw="${ex.id}" type="number" step="0.5" value="${rec.weight}" class="w-full h-9 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold tabular-nums" /></div><div><label class="text-[10px] text-slate-500 block">عدات</label><input data-lr="${ex.id}" type="number" step="1" value="${rec.reps}" class="w-full h-9 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold tabular-nums" /></div><div class="text-center h-9 flex flex-col justify-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><span class="text-[9px] text-slate-400">e1RM</span><span data-e1rm="${ex.id}" class="text-xs font-extrabold text-[#0F766E]">${e1 !== null ? fmtNum(e1,1) : '—'}</span></div></div></div>`; }).join('')}</div><button data-add-ex="${day.id}" class="w-full py-2 rounded-xl border border-dashed border-slate-300 text-xs font-semibold text-slate-500 hover:border-[#0F766E] hover:text-[#0F766E]">+ إضافة تمرين</button></div>`).join('')}</div>
+          ${trackingHtml}
+        `}
+      `;
+      container.querySelector('#plan-name').oninput = (e) => { state.trainingPlan.name = e.target.value; saveState(); };
+      container.querySelector('#plan-dpw').oninput = (e) => { state.trainingPlan.daysPerWeek = e.target.value; saveState(); };
+      const addDayBtn = container.querySelector('#add-day-btn');
+      if (addDayBtn) addDayBtn.onclick = () => { state.trainingPlan.days.push({ id: 'd_' + Date.now(), name: `يوم تمرين ${state.trainingPlan.days.length + 1}`, exercises: [] }); saveState(); renderStrength(); };
+      const loadArnold = container.querySelector('#load-arnold-btn');
+      if (loadArnold) loadArnold.onclick = () => { state.trainingPlan = JSON.parse(JSON.stringify(ARNOLD_TEMPLATE)); saveState(); renderStrength(); showToast('تم تحميل قالب أرنولد سبليت مبدئي'); };
+      container.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { selectedStrengthWeek = Number(b.dataset.sw); renderStrength(); });
+      container.querySelectorAll('[data-day-name]').forEach(inp => inp.oninput = (e) => { const d = state.trainingPlan.days.find(x => x.id === inp.dataset.dayName); if (d) { d.name = e.target.value; saveState(); } });
+      container.querySelectorAll('[data-del-day]').forEach(b => b.onclick = () => openConfirm('حذف اليوم؟', 'سيتم حذف اليوم وتمارينه.', () => { state.trainingPlan.days = state.trainingPlan.days.filter(x => x.id !== b.dataset.delDay); saveState(); renderStrength(); }));
+      container.querySelectorAll('[data-add-ex]').forEach(b => b.onclick = () => { const d = state.trainingPlan.days.find(x => x.id === b.dataset.addEx); if (d) { d.exercises.push({ id: 'e_' + Date.now(), name: 'تمرين جديد' }); saveState(); renderStrength(); } });
+      container.querySelectorAll('[data-del-ex]').forEach(b => b.onclick = () => { const d = state.trainingPlan.days.find(x => x.id === b.dataset.exDay); if (d) { d.exercises = d.exercises.filter(x => x.id !== b.dataset.delEx); saveState(); renderStrength(); } });
+      container.querySelectorAll('[data-ex-name]').forEach(inp => inp.oninput = (e) => { const d = state.trainingPlan.days.find(x => x.id === inp.dataset.exDay); const ex = d?.exercises.find(x => x.id === inp.dataset.exName); if (ex) { ex.name = e.target.value; saveState(); } });
+      const upd = (id, f, v) => { if (!state.strength[wk][id]) state.strength[wk][id] = { weight: '', reps: '' }; state.strength[wk][id][f] = v; const e1 = calcE1RM(state.strength[wk][id].weight, state.strength[wk][id].reps); const el = container.querySelector(`[data-e1rm="${id}"]`); if (el) el.textContent = e1 !== null ? fmtNum(e1,1) : '—'; saveState(); };
+      container.querySelectorAll('[data-lw]').forEach(inp => { inp.oninput = (e) => upd(inp.dataset.lw, 'weight', e.target.value); inp.onblur = () => renderStrength(); });
+      container.querySelectorAll('[data-lr]').forEach(inp => { inp.oninput = (e) => upd(inp.dataset.lr, 'reps', e.target.value); inp.onblur = () => renderStrength(); });
+      container.querySelectorAll('[data-pick-ex]').forEach(r => r.onclick = () => { selectedExerciseChartId = r.dataset.pickEx; renderStrength(); });
+    }
+
+    /* ============================================================
+     * TAB 5: GUIDE (الوجبات والبدائل | المحوّل الذكي AI | المشتريات والوصفات | الإعدادات)
+     * ============================================================ */
+    function renderGuide() {
+      const container = document.getElementById('tab-guide');
+      const subTabs = [
+        ['meals', 'الوجبات والبدائل'],
+        ['shop', 'المشتريات والطلبات'],
+        ['converter', 'المحوّل الذكي AI'],
+        ['refeed', 'الـ Refeed والوصفات'],
+        ['settings', 'الإعدادات'],
+      ];
+
+      let contentHtml = '';
+      if (activeGuideSubTab === 'meals') {
+        const filters = [['all','الكل'], ...MEAL_SLOTS.map(s => [s.id, s.shortLabel])];
+        const visibleSlots = guideMealFilter === 'all' ? MEAL_SLOTS : MEAL_SLOTS.filter(s => s.id === guideMealFilter);
+
+        contentHtml = `
+          <!-- Filter Chips + Global Weight Toggle -->
+          <div class="card p-3 space-y-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${filters.map(([k, lbl]) => `
+                <button data-mfilter="${k}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${
+                  guideMealFilter === k ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                }">${lbl}</button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+              ${[['both','نيء + مستوي'],['cooked','بعد الطبخ بس'],['raw','نيء بس']].map(([k,lbl]) => `
+                <button data-gwdisp="${k}" class="py-1.5 rounded-lg text-[11px] font-bold transition ${(state.settings.weightDisplay || 'both') === k ? 'bg-white dark:bg-slate-900 text-[#0F766E] shadow-xs' : 'text-slate-500'}">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- ALL 5 Meal Sections Stacked Top-to-Bottom -->
+          <div class="space-y-4">
+            ${visibleSlots.map(slot => {
+              const opts = getSlotOptions(slot.id);
+              const curDayLog = getDayLog(selectedSlot.week, selectedSlot.day);
+              const activeId = curDayLog.selectedAlts[slot.id];
+              return `
+                <div class="card overflow-hidden">
+                  <div class="p-3.5 sm:p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-bold text-[#0F766E] dark:text-teal-400">${slot.order}. ${slot.label}</h3>
+                      <p class="text-[11px] text-slate-500 tabular-nums">الهدف: ~${slot.target.kcal} سعر • ${slot.target.p}P • ${slot.target.c}C • ${slot.target.f}F</p>
+                    </div>
+                    <button data-guide-ai="${slot.id}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#0F766E] text-white flex items-center gap-1">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>اقترح بديل بالـ AI
+                    </button>
+                  </div>
+                  <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${opts.map((opt, idx) => {
+                      const isActive = opt.id === activeId;
+                      return `
+                        <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isActive ? 'bg-[#F0FDFA]/60 dark:bg-teal-950/20' : ''}">
+                          <div class="flex-1 min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${opt.isPrimary ? 'bg-[#0F766E] text-white' : opt.isCustom ? 'bg-amber-100 text-[#92400E]' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${opt.isPrimary ? 'الأساسي' : opt.isCustom ? 'بديل AI' : `بديل ${idx}`}</span>
+                              <span class="text-xs sm:text-sm font-bold">${escapeHtml(opt.name)}</span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(mealText(opt))}</p>
+                            <div class="text-[11px] font-semibold text-slate-500 tabular-nums">${Math.round(opt.kcal)} سعر • ${fmtNum(opt.p,1)}P • ${fmtNum(opt.c,1)}C • ${fmtNum(opt.f,1)}F</div>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <button data-set-today="${slot.id}" data-set-opt="${escapeAttr(opt.id)}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${isActive ? 'bg-[#166534] text-white border-[#166534]' : 'bg-[#F0FDFA] text-[#0F766E] border-teal-200/70'}">${isActive ? 'معتمد اليوم ✓' : 'اعتمده النهارده'}</button>
+                            ${opt.isCustom ? `<button data-del-alt-slot="${slot.id}" data-del-alt-id="${escapeAttr(opt.id)}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 font-bold">×</button>` : ''}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (activeGuideSubTab === 'converter') {
+        contentHtml = `
+          <div class="card p-4 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-1.5 text-[#0F766E]"><i data-lucide="sparkles" class="w-4 h-4"></i>المحوّل الذكي (نيء ↔ بعد الطبخ) وإضافة أصناف</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">مثال: «مكرونة مسلوقة 180 جم» • «كفتة مشوية 200 جم» • «بطاطا مشوية 200 جم» • «جبنة قريش 120 جم».</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="conv-query" type="text" placeholder="اكتب اسم الصنف والوزن بالعامية…" class="sm:col-span-6 h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+              <select id="conv-state" class="sm:col-span-3 h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                <option value="auto">الحالة: تلقائي</option>
+                <option value="raw">نيء</option>
+                <option value="cooked">مستوي</option>
+              </select>
+              <input id="conv-weight" type="number" placeholder="وزن جم (اختياري)" class="sm:col-span-3 h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs tabular-nums" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="conv-method" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                <option value="مسلوق">مسلوق</option><option value="مشوي">مشوي</option><option value="طاسة بدون زيت">طاسة بدون زيت</option><option value="فرن">فرن</option><option value="مقلي">مقلي</option>
+              </select>
+              <button id="conv-run-btn" ${convLoading ? 'disabled' : ''} class="flex-1 sm:flex-none px-5 h-10 rounded-xl bg-[#0F766E] text-white text-xs font-bold flex items-center justify-center gap-2">
+                ${convLoading ? '<span class="spinner"></span><span>جاري الحساب…</span>' : '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>احسب بالذكاء الاصطناعي</span>'}
+              </button>
+            </div>
+            ${convError ? `<div class="p-2.5 rounded-xl bg-[#FEF3C7] text-[#92400E] text-xs font-semibold">${escapeHtml(convError)}</div>` : ''}
+            ${convResult ? `
+              <div class="p-4 rounded-xl bg-[#F0FDFA] dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div><h4 class="text-sm font-bold text-[#0F766E]">${escapeHtml(convResult.name)}</h4><span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900">${convResult.source === 'ai' ? '✨ Gemini AI' : 'قاموس محلي'} • ${escapeHtml(convResult.changeNote || '')}</span></div>
+                  <div class="text-left tabular-nums"><div class="text-base font-extrabold text-[#0F766E]">${Math.round(convResult.kcal)} سعر</div><div class="text-[11px] font-semibold text-slate-600">${fmtNum(convResult.p,1)}P • ${fmtNum(convResult.c,1)}C • ${fmtNum(convResult.f,1)}F</div></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center tabular-nums">
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900"><div class="text-[10px] text-slate-400">نيء</div><div class="text-sm font-extrabold">${Math.round(convResult.rawGrams)} جم</div></div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900"><div class="text-[10px] text-slate-400">بعد الطبخ</div><div class="text-sm font-extrabold text-[#0F766E]">${Math.round(convResult.cookedGrams)} جم</div></div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900"><div class="text-[10px] text-slate-400">المعامل</div><div class="text-sm font-extrabold">×${convResult.conversionFactor}</div></div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(convResult.note || '')}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button id="conv-save-food" class="py-2 rounded-xl border border-[#0F766E] text-[#0F766E] text-xs font-bold">احفظ الصنف في قاموس التحويل</button>
+                  <button id="conv-add-today" class="py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold">ضيفه لوجبات النهارده</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+          <div class="card p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">أصنافك المحفوظة (${state.customFoods.length})</h3>
+            ${state.customFoods.length === 0 ? `<p class="text-xs text-slate-400">أي صنف تحفظه من المحوّل هيظهر هنا عشان تستخدمه أوفلاين من غير نت.</p>` : `<div class="divide-y divide-slate-100 dark:divide-slate-800">${state.customFoods.map(cf => `<div class="py-2 flex items-center justify-between gap-2 text-xs"><div><div class="font-bold">${escapeHtml(cf.name)}</div><div class="text-[11px] text-slate-500 tabular-nums">×${cf.conversionFactor} • 100 جم نيء: ${Math.round(cf.raw100.kcal)} سعر (${cf.raw100.p}P)</div></div><button data-del-food="${cf.id}" class="text-rose-500 font-bold px-2">حذف</button></div>`).join('')}</div>`}
+          </div>
+        `;
+      } else if (activeGuideSubTab === 'shop') {
+        const allItems = getShoppingList(shopPeriod);
+        const sum = getShoppingSummary(shopPeriod);
+        const filtered = allItems.filter(it => {
+          const isDone = it.bought >= it.target && it.target > 0;
+          if (shopFilter === 'missing') return !isDone;
+          if (shopFilter === 'done') return isDone;
+          return true;
+        });
+        contentHtml = `
+          <div class="card p-4 space-y-3.5">
+            <!-- Period Switcher + Summary -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 w-44">
+                <button data-speriod="weekly" class="py-1.5 rounded-lg text-xs font-bold transition ${shopPeriod === 'weekly' ? 'bg-white dark:bg-slate-900 text-[#0F766E] shadow-xs' : 'text-slate-500'}">أسبوعي</button>
+                <button data-speriod="monthly" class="py-1.5 rounded-lg text-xs font-bold transition ${shopPeriod === 'monthly' ? 'bg-white dark:bg-slate-900 text-[#0F766E] shadow-xs' : 'text-slate-500'}">شهري</button>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="shop-add-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0F766E] text-white hover:bg-[#115E59] transition">+ طلب جديد</button>
+                <button id="shop-copy-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">نسخ الناقص</button>
+                <button id="shop-reset-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 border border-rose-200/80 hover:bg-rose-50 transition">تصفير الكميات</button>
+              </div>
+            </div>
+
+            <!-- Progress & Counts -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-700 dark:text-slate-200">نسبة إنجاز المشتريات (${shopPeriod === 'weekly' ? 'الأسبوعية' : 'الشهرية'})</span>
+                <span class="font-extrabold tabular-nums text-[#0F766E]">${sum.pct}% (${sum.done}/${sum.total})</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full bg-[#0F766E] rounded-full transition-all duration-300" style="width:${sum.pct}%"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold tabular-nums">
+                <div class="rounded-xl bg-[#DCFCE7]/70 text-[#166534] py-1.5 px-2">مكتمل: ${sum.done}</div>
+                <div class="rounded-xl bg-[#FEF3C7]/80 text-[#92400E] py-1.5 px-2">جزئي / ناقص: ${sum.partial}</div>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 py-1.5 px-2">لسه: ${sum.missing}</div>
+              </div>
+            </div>
+
+            <!-- Quick Filters -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${[['all', `الكل (${sum.total})`], ['missing', `لسه ناقص (${sum.notDone})`], ['done', `مكتمل (${sum.done})`]].map(([k, lbl]) => `
+                <button data-sfilter="${k}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${shopFilter === k ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${lbl}</button>
+              `).join('')}
+            </div>
+
+            <!-- Items List with Partial Quantity Controls -->
+            <div class="space-y-2.5">
+              ${filtered.length === 0 ? `<div class="py-8 text-center text-xs text-slate-400 font-semibold">لا توجد أصناف في هذا الفلتر 🎉</div>` : filtered.map(it => {
+                const rem = Math.max(0, Number((it.target - it.bought).toFixed(2)));
+                const extra = it.bought > it.target ? Number((it.bought - it.target).toFixed(2)) : 0;
+                const pct = it.target > 0 ? Math.min(100, Math.round((it.bought / it.target) * 100)) : 0;
+                const isDone = it.bought >= it.target && it.target > 0;
+                const isPartial = it.bought > 0 && it.bought < it.target;
+                let badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums">لسه · المطلوب ${fmtQty(it.target)} ${escapeHtml(it.unit)}</span>`;
+                if (isPartial) {
+                  badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#92400E] tabular-nums">جبت ${fmtQty(it.bought)} ${escapeHtml(it.unit)} · ناقص ${fmtQty(rem)} ${escapeHtml(it.unit)}</span>`;
+                } else if (isDone) {
+                  badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534] tabular-nums">مكتمل ✓ (${fmtQty(it.bought)} / ${fmtQty(it.target)} ${escapeHtml(it.unit)})${extra > 0 ? ` +${fmtQty(extra)} زيادة` : ''}</span>`;
+                }
+                return `
+                  <div class="rounded-xl border p-3 space-y-2.5 transition ${isDone ? 'border-emerald-200 dark:border-emerald-900/50 bg-[#DCFCE7]/20' : isPartial ? 'border-amber-200 dark:border-amber-900/50 bg-[#FEF3C7]/20' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="text-xs sm:text-sm font-bold">${escapeHtml(it.name)}</span>
+                          ${it.category === 'extra' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">إضافي</span>` : ''}
+                        </div>
+                        ${badgeHtml}
+                        ${it.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(it.note)}</p>` : ''}
+                      </div>
+                      <button data-shop-edit="${escapeAttr(it.id)}" title="تعديل" class="p-1.5 rounded-lg text-slate-400 hover:text-[#0F766E] hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                    ${isPartial ? `
+                      <div class="flex items-center gap-2">
+                        <div class="flex-1 h-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 overflow-hidden"><div class="h-full bg-amber-500 rounded-full transition-all" style="width:${pct}%"></div></div>
+                        <span class="text-[10px] font-bold text-[#92400E] tabular-nums">${pct}%</span>
+                      </div>
+                    ` : ''}
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button data-shop-dec="${escapeAttr(it.id)}" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold hover:bg-slate-100 transition">−</button>
+                      <input data-shop-inp="${escapeAttr(it.id)}" type="number" step="0.05" min="0" inputmode="decimal" value="${it.bought}" class="w-20 h-9 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-xs font-extrabold tabular-nums focus:outline-none focus:border-[#0F766E]" />
+                      <button data-shop-inc="${escapeAttr(it.id)}" class="w-9 h-9 rounded-lg bg-[#0F766E] text-white text-sm font-bold hover:bg-[#115E59] transition">+</button>
+                      <span class="text-[11px] text-slate-400 font-semibold mr-0.5">${escapeHtml(it.unit)}</span>
+                      <div class="mr-auto flex items-center gap-1">
+                        <button data-shop-full="${escapeAttr(it.id)}" class="h-8 px-2.5 rounded-lg text-[11px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-teal-200/70">الكل</button>
+                        <button data-shop-zero="${escapeAttr(it.id)}" class="h-8 px-2.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 text-slate-500">صفر</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (activeGuideSubTab === 'refeed') {
+        contentHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="card p-4 space-y-1.5"><h4 class="text-sm font-bold text-[#92400E]">Refeed (≈ 2,573 سعر)</h4><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">+30 جم شوفان + م.ك عسل + 80 جم رز نيء (≈ +224–240 مطبوخ) + 0.5 رغيف بلدي + 200 جم بطاطا نيئة (≈ 160–176 مشوية).</p></div>
+            <div class="card p-4 space-y-1.5"><h4 class="text-sm font-bold text-[#0F766E]">أسبوع الثبات (≈ 2,565–2,600 سعر)</h4><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">كل 6–8 أسابيع تنشيف متواصل. مع كل <b>5 كجم نزول</b> قلّل الثبات <b>120–150 سعر</b>.</p></div>
+            <div class="card p-4 space-y-1.5"><h4 class="text-sm font-bold">فراخ باردة متبلة (للشغل)</h4><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">300 جم نيء + م.ك زبادي زمزم + نص ليمونة + مستردة + بابريكا وتوم بودرة. 6 دقايق نار عالية ببخاخ زيت وتُغطى دقيقتين.</p></div>
+            <div class="card p-4 space-y-1.5"><h4 class="text-sm font-bold">شوفان منقوع بارد + سلطة تونة</h4><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">45 جم شوفان + 120 مل لبن كامل الدسم + رشة قرفة من بليل وموزة قبل التمرين. للتونة: علبتين مصفاة + ليمون + م.ص زيت زيتون + خيار.</p></div>
+          </div>
+        `;
+      } else {
+        const savedKey = getGeminiApiKey();
+        contentHtml = `
+          <div class="card p-4 space-y-4">
+            <h3 class="text-sm font-bold">إعدادات الخطة</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div><label class="text-xs font-semibold text-slate-500 block mb-1">تاريخ البداية</label><div class="flex gap-1.5"><input id="set-start" type="date" value="${state.settings.startDate}" class="w-full h-10 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />${hasStartDate() ? `<button id="clear-start-btn" class="h-10 px-2.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-rose-500">مسح</button>` : ''}</div></div>
+              <div><label class="text-xs font-semibold text-slate-500 block mb-1">وزن البداية (كجم)</label><input id="set-weight" type="number" step="0.1" value="${state.settings.baselineWeight}" class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums" /></div>
+              <div><label class="text-xs font-semibold text-slate-500 block mb-1">الطول (سم)</label><input id="set-height" type="number" step="1" value="${state.settings.height}" class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums" /></div>
+              <div><label class="text-xs font-semibold text-slate-500 block mb-1">هدف السعرات اليومي</label><input id="set-kcal" type="number" step="10" value="${state.settings.targetKcal}" class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums" /></div>
+            </div>
+          </div>
+          <div class="card p-4 space-y-3">
+            <h3 class="text-sm font-bold flex items-center gap-1.5 text-[#0F766E]"><i data-lucide="key-round" class="w-4 h-4"></i>مفتاح Gemini API (اختياري)</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">اختياري — بيشتغل تلقائي هنا في المعاينة، وخانة المفتاح دي بس لو نزّلت ملف <code>index.html</code> على Vercel أو GitHub. المفتاح بيتحفظ في متصفحك فقط ومش بيتصدّر في نسخة الـ JSON الاحتياطية لأمانك.</p>
+            <div class="flex gap-2">
+              <input id="set-api-key" type="password" placeholder="AIza..." value="${escapeAttr(savedKey)}" class="flex-1 h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono" />
+              <button id="save-api-key" class="px-4 h-10 rounded-lg bg-[#0F766E] text-white text-xs font-bold">حفظ</button>
+              ${savedKey ? `<button id="clear-api-key" class="px-3 h-10 rounded-lg border border-slate-200 text-xs font-bold text-rose-500">مسح</button>` : ''}
+            </div>
+          </div>
+          <div class="card p-4 space-y-3">
+            <h3 class="text-sm font-bold">النسخة الاحتياطية</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="export-json" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F766E] text-white flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i>تصدير JSON</button>
+              <button id="import-json" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i>استيراد JSON</button>
+              <button id="reset-all" class="px-4 py-2 rounded-xl text-xs font-bold text-rose-600 border border-rose-200 flex items-center gap-1.5"><i data-lucide="trash-2" class="w-4 h-4"></i>إعادة ضبط التطبيق</button>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          ${subTabs.map(([k, lbl]) => `<button data-gsub="${k}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${activeGuideSubTab === k ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600'}">${lbl}</button>`).join('')}
+        </div>
+        ${contentHtml}
+      `;
+
+      container.querySelectorAll('[data-gsub]').forEach(b => b.onclick = () => { activeGuideSubTab = b.dataset.gsub; renderGuide(); });
+      container.querySelectorAll('[data-mfilter]').forEach(b => b.onclick = () => { guideMealFilter = b.dataset.mfilter; renderGuide(); });
+      container.querySelectorAll('[data-gwdisp]').forEach(b => b.onclick = () => { state.settings.weightDisplay = b.dataset.gwdisp; saveState(); renderGuide(); });
+      container.querySelectorAll('[data-guide-ai]').forEach(b => b.onclick = () => openAiMealModal(b.dataset.guideAi));
+      container.querySelectorAll('[data-set-today]').forEach(b => b.onclick = () => { const log = getDayLog(selectedSlot.week, selectedSlot.day); log.selectedAlts[b.dataset.setToday] = b.dataset.setOpt; saveState(); renderGuide(); showToast('تم اعتماده النهارده'); });
+      container.querySelectorAll('[data-del-alt-slot]').forEach(b => b.onclick = () => { const sId = b.dataset.delAltSlot; state.customMealAlts[sId] = (state.customMealAlts[sId] || []).filter(x => x.id !== b.dataset.delAltId); saveState(); renderGuide(); showToast('تم حذف البديل المخصص'); });
+
+      // Shopping tab bindings
+      container.querySelectorAll('[data-speriod]').forEach(b => b.onclick = () => { shopPeriod = b.dataset.speriod; renderGuide(); });
+      container.querySelectorAll('[data-sfilter]').forEach(b => b.onclick = () => { shopFilter = b.dataset.sfilter; renderGuide(); });
+      const shopAddBtn = container.querySelector('#shop-add-btn');
+      if (shopAddBtn) shopAddBtn.onclick = () => openShopModal(null);
+      const shopCopyBtn = container.querySelector('#shop-copy-btn');
+      if (shopCopyBtn) shopCopyBtn.onclick = () => {
+        const list = getShoppingList(shopPeriod).filter(it => it.bought < it.target);
+        if (!list.length) { showToast('كل الأصناف مكتملة!'); return; }
+        const header = `قائمة النواقص (${shopPeriod === 'weekly' ? 'أسبوعي' : 'شهري'}):`;
+        const lines = list.map(it => {
+          const rem = Number((it.target - it.bought).toFixed(2));
+          if (it.bought > 0) return `- ${it.name}: ناقص ${fmtQty(rem)} ${it.unit} (جبت ${fmtQty(it.bought)} من ${fmtQty(it.target)} ${it.unit})`;
+          return `- ${it.name}: المطلوب ${fmtQty(it.target)} ${it.unit}`;
+        });
+        copyTextToClipboard([header, ...lines].join('\n'));
+        showToast('تم نسخ قائمة النواقص للحافظة');
+      };
+      const shopResetBtn = container.querySelector('#shop-reset-btn');
+      if (shopResetBtn) shopResetBtn.onclick = () => openConfirm(
+        'تصفير الكميات؟',
+        `سيتم تصفير كل الكميات المشتراة لقائمة (${shopPeriod === 'weekly' ? 'الأسبوع' : 'الشهر'}) للبدء من جديد.`,
+        () => { state.shopping[shopPeriod].bought = {}; saveState(); renderGuide(); showToast('تم تصفير الكميات'); }
+      );
+      const setBought = (id, val) => {
+        const v = Math.max(0, Number(Number(val || 0).toFixed(2)));
+        state.shopping[shopPeriod].bought[id] = v;
+        saveState();
+        renderGuide();
+      };
+      container.querySelectorAll('[data-shop-dec]').forEach(b => b.onclick = () => {
+        const it = getShoppingList(shopPeriod).find(x => x.id === b.dataset.shopDec);
+        if (it) setBought(it.id, it.bought - it.step);
+      });
+      container.querySelectorAll('[data-shop-inc]').forEach(b => b.onclick = () => {
+        const it = getShoppingList(shopPeriod).find(x => x.id === b.dataset.shopInc);
+        if (it) setBought(it.id, it.bought + it.step);
+      });
+      container.querySelectorAll('[data-shop-full]').forEach(b => b.onclick = () => {
+        const it = getShoppingList(shopPeriod).find(x => x.id === b.dataset.shopFull);
+        if (it) setBought(it.id, it.target);
+      });
+      container.querySelectorAll('[data-shop-zero]').forEach(b => b.onclick = () => setBought(b.dataset.shopZero, 0));
+      container.querySelectorAll('[data-shop-inp]').forEach(inp => {
+        inp.onchange = (e) => setBought(inp.dataset.shopInp, parseFloat(e.target.value));
+      });
+      container.querySelectorAll('[data-shop-edit]').forEach(b => b.onclick = () => {
+        const it = getShoppingList(shopPeriod).find(x => x.id === b.dataset.shopEdit);
+        if (it) openShopModal(it);
+      });
+
+      const convRun = container.querySelector('#conv-run-btn');
+      if (convRun) convRun.onclick = () => handleConvertAI(container.querySelector('#conv-query').value, container.querySelector('#conv-state').value, container.querySelector('#conv-weight').value, container.querySelector('#conv-method').value);
+      const convSave = container.querySelector('#conv-save-food');
+      if (convSave && convResult) convSave.onclick = () => { state.customFoods.push({ id: 'cf_' + Date.now(), name: convResult.name, conversionFactor: convResult.conversionFactor, raw100: convResult.raw100, note: convResult.note }); saveState(); renderGuide(); showToast('تم حفظ الصنف في قاموس التحويل'); };
+      const convAdd = container.querySelector('#conv-add-today');
+      if (convAdd && convResult) convAdd.onclick = () => { const log = getDayLog(selectedSlot.week, selectedSlot.day); log.extras.push({ id: 'ex_' + Date.now(), name: `${convResult.name} (${Math.round(convResult.cookedGrams)} جم مستوي)`, kcal: Math.round(convResult.kcal), p: convResult.p, c: convResult.c, f: convResult.f }); saveState(); showToast('تمت الإضافة لوجبات النهارده'); };
+      container.querySelectorAll('[data-del-food]').forEach(b => b.onclick = () => { state.customFoods = state.customFoods.filter(x => x.id !== b.dataset.delFood); saveState(); renderGuide(); });
+
+      const setStart = container.querySelector('#set-start'); if (setStart) setStart.onchange = (e) => { state.settings.startDate = e.target.value || ''; saveState(); renderGuide(); showToast('تم تحديث تاريخ البداية'); };
+      const clearStart = container.querySelector('#clear-start-btn'); if (clearStart) clearStart.onclick = () => { state.settings.startDate = ''; saveState(); renderGuide(); showToast('تم مسح تاريخ البداية'); };
+      const setW = container.querySelector('#set-weight'); if (setW) setW.oninput = (e) => { state.settings.baselineWeight = parseFloat(e.target.value) || 80.0; saveState(); };
+      const setH = container.querySelector('#set-height'); if (setH) setH.oninput = (e) => { state.settings.height = parseFloat(e.target.value) || 170; saveState(); };
+      const setK = container.querySelector('#set-kcal'); if (setK) setK.oninput = (e) => { state.settings.targetKcal = parseInt(e.target.value) || 1823; saveState(); };
+      const saveKeyBtn = container.querySelector('#save-api-key'); if (saveKeyBtn) saveKeyBtn.onclick = () => { setGeminiApiKey(container.querySelector('#set-api-key').value); renderGuide(); showToast('تم حفظ مفتاح API محلياً فقط'); };
+      const clearKeyBtn = container.querySelector('#clear-api-key'); if (clearKeyBtn) clearKeyBtn.onclick = () => { setGeminiApiKey(''); renderGuide(); showToast('تم مسح مفتاح API'); };
+      const expBtn = container.querySelector('#export-json'); if (expBtn) expBtn.onclick = () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `cut-tracker-${toISO(new Date())}.json`; a.click(); URL.revokeObjectURL(url); showToast('تم تنزيل النسخة الاحتياطية'); };
+      const impBtn = container.querySelector('#import-json'); if (impBtn) impBtn.onclick = () => document.getElementById('import-file-input').click();
+      const resetBtn = container.querySelector('#reset-all'); if (resetBtn) resetBtn.onclick = () => openConfirm('إعادة ضبط التطبيق؟', 'سيتم حذف كل السجلات والمقاسات والأوزان والبدائل المخصصة.', () => { state = createDefaultState(); selectedSlot = { week: 1, day: 1 }; saveState(); applyTheme(); renderActiveTab(); showToast('تم إعادة ضبط التطبيق'); });
+    }
+
+    /* ============================================================
+     * Boot & Global Events
+     * ============================================================ */
+    document.getElementById('ai-meal-close').onclick = () => closeAiMealModal();
+    document.getElementById('ai-meal-generate').onclick = () => handleGenerateMealAlt();
+    document.getElementById('shop-modal-close').onclick = () => closeShopModal();
+    document.getElementById('shop-modal-cancel').onclick = () => closeShopModal();
+    document.getElementById('shop-modal-save').onclick = () => {
+      ensureShoppingShape();
+      const name = document.getElementById('shop-f-name').value.trim();
+      const target = parseFloat(document.getElementById('shop-f-target').value);
+      const unit = document.getElementById('shop-f-unit').value;
+      const category = document.getElementById('shop-f-cat').value;
+      const note = document.getElementById('shop-f-note').value.trim();
+      if (!name || !isNum(target) || target <= 0) { showToast('اكتب اسم الصنف والكمية المطلوبة'); return; }
+      const store = state.shopping[shopPeriod];
+      if (!editingShopItemId) {
+        store.customItems.push({ id: 'cs_' + Date.now(), name, target, unit, category, note, step: defaultStepForUnit(unit, shopPeriod) });
+        showToast('تم إضافة الطلب الجديد');
+      } else {
+        const customIdx = store.customItems.findIndex(x => x.id === editingShopItemId);
+        if (customIdx >= 0) {
+          store.customItems[customIdx] = { ...store.customItems[customIdx], name, target, unit, category, note, step: defaultStepForUnit(unit, shopPeriod) };
+        } else {
+          store.targetOverrides[editingShopItemId] = { name, target, unit, category, note, step: defaultStepForUnit(unit, shopPeriod) };
+        }
+        showToast('تم تحديث الصنف');
+      }
+      saveState(); closeShopModal(); renderGuide();
+    };
+    document.getElementById('shop-modal-delete').onclick = () => {
+      if (!editingShopItemId) return;
+      const store = state.shopping[shopPeriod];
+      store.customItems = store.customItems.filter(x => x.id !== editingShopItemId);
+      delete store.bought[editingShopItemId];
+      saveState(); closeShopModal(); renderGuide(); showToast('تم حذف الطلب');
+    };
+    document.getElementById('import-file-input').onchange = (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { try { state = mergeDeep(createDefaultState(), JSON.parse(reader.result)); saveState(); applyTheme(); renderActiveTab(); showToast('تم استيراد النسخة الاحتياطية'); } catch { showToast('ملف النسخة غير صالح'); } e.target.value = ''; };
+      reader.readAsText(file);
+    };
+    document.getElementById('photo-file-input').onchange = (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 420 / img.width);
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const wk = selectedMeasureWeek;
+          if (!state.measurements[wk]) state.measurements[wk] = { waist: '', neck: '', chest: '', arm: '', hip: '', thigh: '', photo: false, photoData: '' };
+          state.measurements[wk].photoData = canvas.toDataURL('image/jpeg', 0.72);
+          state.measurements[wk].photo = true;
+          saveState(); renderMeasurements(); showToast('تم حفظ صورة التقدم محلياً');
+        };
+        img.src = reader.result; e.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    };
+    document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+    document.getElementById('theme-toggle').onclick = () => { state.settings.darkMode = !state.settings.darkMode; applyTheme(); saveState(); renderActiveTab(); };
+    window.__bootDietApp = (cloudData) => {
+      loadLocalState();
+      if (cloudData) {
+        state = mergeDeep(createDefaultState(), cloudData);
+        ensureShoppingShape();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+      applyTheme();
+      updateNavStyles();
+      renderActiveTab();
+      const text = document.getElementById('save-text');
+      if (text) text.textContent = 'محفوظ سحابياً';
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBk6lvnQ8OuVw4f4CCNRseKTI3idHt45Nc",
+      authDomain: "diet-e5c50.firebaseapp.com",
+      projectId: "diet-e5c50",
+      storageBucket: "diet-e5c50.firebasestorage.app",
+      messagingSenderId: "875514329737",
+      appId: "1:875514329737:web:1d70deabc9c17934c3a458"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    const loadingEl = document.getElementById("auth-loading");
+    const loginEl = document.getElementById("auth-login");
+    const errorEl = document.getElementById("auth-error");
+    const loginBtn = document.getElementById("google-login-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const showAppShell = (show) => {
+      document.querySelector("header")?.classList.toggle("hidden", !show);
+      document.querySelector("main")?.classList.toggle("hidden", !show);
+      document.getElementById("mobile-nav")?.classList.toggle("hidden", !show);
+      logoutBtn?.classList.toggle("hidden", !show);
+    };
+
+    function showAuthError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.remove("hidden");
+    }
+
+    function formatAuthError(code) {
+      switch (code) {
+        case "auth/popup-closed-by-user":
+          return "تم إغلاق نافذة Google قبل إكمال الدخول.";
+        case "auth/unauthorized-domain":
+          return "هذا النطاق غير مضاف في Authorized domains داخل Firebase.";
+        case "auth/operation-not-allowed":
+          return "تسجيل الدخول بحساب Google غير مفعّل في Firebase Console.";
+        case "auth/popup-blocked":
+          return "المتصفح حظر النافذة المنبثقة. جاري التحويل...";
+        default:
+          return "تعذر إكمال الدخول (" + code + ").";
+      }
+    }
+
+    window.loginWithGoogle = async () => {
+      errorEl.classList.add("hidden");
+      loginBtn.disabled = true;
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked") {
+          showAuthError(formatAuthError(err.code));
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        showAuthError(formatAuthError(err.code));
+      } finally {
+        loginBtn.disabled = false;
+      }
+    };
+
+    window.logoutUser = () => signOut(auth);
+
+    window.__saveToCloud = async (data) => {
+      if (!window.__cloudUser) return false;
+      try {
+        await setDoc(doc(db, "users", window.__cloudUser.uid), {
+          ...data,
+          updatedAt: new Date().toISOString()
+        });
+        return true;
+      } catch (e) {
+        console.error("Firestore save error:", e);
+        return false;
+      }
+    };
+
+    async function init() {
+      showAppShell(false);
+      if (window.lucide) lucide.createIcons();
+
+      try {
+        await getRedirectResult(auth);
+      } catch (err) {
+        showAuthError(formatAuthError(err.code));
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        loadingEl.classList.add("hidden");
+
+        if (!user) {
+          window.__cloudUser = null;
+          showAppShell(false);
+          loginEl.classList.remove("hidden");
+          loginEl.classList.add("flex");
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        window.__cloudUser = user;
+        loginEl.classList.add("hidden");
+        loginEl.classList.remove("flex");
+        showAppShell(true);
+
+        let cloudData = null;
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists()) {
+            cloudData = snap.data();
+          } else {
+            const localRaw = localStorage.getItem("cut_tracker_v4");
+            if (localRaw) {
+              cloudData = JSON.parse(localRaw);
+              await window.__saveToCloud(cloudData);
+            }
+          }
+        } catch (e) {
+          console.error("Firestore load error:", e);
+        }
+
+        if (typeof window.__bootDietApp === "function") {
+          window.__bootDietApp(cloudData);
+        }
+        if (window.lucide) lucide.createIcons();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
